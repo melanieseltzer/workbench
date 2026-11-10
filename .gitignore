@@ -1,0 +1,5 @@
+# Local secrets
+config/.env
+
+# Karabiner automatic configuration backups
+config/karabiner/automatic_backups/

@@ -1,0 +1,28 @@
+# Installed by brew/install.sh.
+# VS Code extensions aren't listed: VS Code Settings Sync installs them.
+
+# Command-line tools
+brew "direnv"   # loads .envrc files per folder
+brew "gh"       # GitHub CLI
+brew "mise"     # manages Node, pnpm and other runtimes per project
+
+# Development applications
+cask "claude"
+cask "claude-code"
+cask "hyper"
+cask "postman"
+cask "visual-studio-code"
+
+# Browsers
+cask "firefox"
+cask "google-chrome"
+
+# macOS utilities
+cask "kap"                # screen recording and GIF capture
+cask "karabiner-elements" # advanced keyboard remapping
+cask "rectangle"          # window snapping and resizing
+
+# General applications
+cask "slack"
+cask "spotify"
+cask "zoom"

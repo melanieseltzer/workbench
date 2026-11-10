@@ -1,0 +1,12 @@
+[user]
+	name = Melanie Seltzer
+	email = melanieseltzer1@gmail.com
+
+[github]
+	user = melanieseltzer
+
+[core]
+	excludesfile = ~/.gitignore_global
+
+[pull]
+	ff = only

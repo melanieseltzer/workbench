@@ -1,0 +1,45 @@
+export ZSH=$HOME/.oh-my-zsh
+
+# The config folder in the repo, through the ~/.zshrc link
+WORKBENCH_CONFIG="${${(%):-%x}:A:h:h}"
+
+plugins=(direnv git git-auto-status last-working-dir lol npm macos web-search wd zsh-syntax-highlighting)
+
+# ================================= SOURCING ==================================
+
+source $ZSH/oh-my-zsh.sh
+
+# Secrets and per-machine settings. Copy .example.env to .env; git ignores it.
+[ -f "$WORKBENCH_CONFIG/.env" ] && source "$WORKBENCH_CONFIG/.env"
+
+# ================================= ALIASES ==================================
+
+# claude
+alias cde="claude --dangerously-skip-permissions"
+
+# homebrew
+alias brewup="brew update && brew upgrade && brew cleanup && brew doctor"
+
+# ================================== PROMPT ==================================
+
+fpath+=($HOME/.zsh/pure)
+
+autoload -U promptinit; promptinit
+prompt pure
+
+# =========================== PATH & other exports ============================
+
+# Claude Code's installer puts claude in ~/.local/bin
+export PATH="$HOME/.local/bin:$PATH"
+
+# bun, where it's installed
+if [ -d "$HOME/.bun" ]; then
+  export BUN_INSTALL="$HOME/.bun"
+  export PATH="$BUN_INSTALL/bin:$PATH"
+  [ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
+fi
+
+# mise picks Node, pnpm and other runtimes per folder
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
