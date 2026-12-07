@@ -1,12 +1,11 @@
 [user]
-	name = Melanie Seltzer
-	email = melanieseltzer1@gmail.com
-
-[github]
-	user = melanieseltzer
+	useConfigOnly = true
 
 [core]
 	excludesfile = ~/.gitignore_global
 
 [pull]
 	ff = only
+
+[include]
+	path = ~/.gitconfig.local
