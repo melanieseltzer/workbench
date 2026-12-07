@@ -42,10 +42,3 @@ No install script deletes a file. When a path it links to is already a real file
 4. Copy `config/.example.env` to `config/.env` and fill in what you need.
 
 Node and pnpm are installed automatically from `config/mise/config.toml`.
-
-## Not automated yet
-
-These still happen by hand or live only on the current laptop. Move each one into the repo when you can, then delete it from this list.
-
-- macOS settings, like the Dock, key repeat and trackpad.
-- `~/.ssh/config`.
