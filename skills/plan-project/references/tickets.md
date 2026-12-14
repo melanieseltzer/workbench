@@ -1,91 +1,57 @@
-# Cutting tickets
+# Breaking down the work
 
-Ticket formats (the planning ticket, build tickets, their sections) are in my
-writing preferences. This file covers what tickets to cut and how to order
-them.
+Draft one checkable outcome per work item. Put the work in the project’s
+existing tracker when asked, or use an ordered checklist in the plan. Reuse an
+existing item when it covers the same outcome. When following a precedent,
+check which parts are needed and account for them in the plan.
 
-## The planning ticket
+Order by actual prerequisites. A rollout gate comes before work that needs it.
+A UI task with no dependency on a service change can start while that change
+is underway. Cover everything within the team’s ownership. For work outside
+it, link an existing dependency or record the ask, who can answer it, and what
+it blocks. Follow the project’s conventions for work that is waiting on a
+decision. A planning ticket fits when the project needs to track planning as
+an outcome and has something to link to, such as an agreed first release or
+a build plan.
 
-Planning is real work, so it gets a ticket. It accounts for the planning time
-as outcomes, not as a log of what I did. Cutting the build tickets counts as
-part of planning. Its outcomes are the docs it delivered, each linked, with a
-line on what each one settles.
+## Proof of concept
 
-## The proof of concept
+Use a time-boxed experiment when the answer could change the approach, size,
+or feasibility of the first release and the existing code or a small build
+slice cannot answer it cheaply. Name the question, the evidence that would
+settle it, and the decision that follows. Test the smallest useful part. An
+end-to-end experiment fits when the risk lies in how the pieces work together.
 
-Before cutting build tickets for a new technical path, cut one spike ticket
-that proves the whole path end to end under a mock.
+Follow the repo’s way of isolating temporary work and preserving existing
+behavior. A disposable branch can serve as a reference when the experiment
+will be rebuilt for production. Carry the result and any outstanding fixes
+into the build plan. A reference branch needs upkeep only while decisions or
+follow-on work still rely on it.
 
-- The branch is reference only and is never merged. Say so in its PR title
-  and description.
-- Review it, and give each finding a key (F1, F2, …). Fix the clear-cut ones
-  on the branch so they carry over cleanly.
-- Then carve the branch into build tickets. Each ticket lists the finding
-  keys it carries over, and the branch link.
-- Keep the branch up to date when a decision changes, so it stays the source
-  of truth until the build tickets land.
+## Milestones
 
-## Milestones by stage
+Use milestones when they help people coordinate or review distinct stages.
+Foundation, Mocked, and Live are useful when they correspond to actual
+prerequisites and review points.
 
-Group build tickets into a few milestones by stage, in the order the work can
-happen. Name each one after what's true of the tickets inside, not a number.
-Keep their order in the issue tracker.
+- **Foundation** covers shared prerequisites that gate downstream work.
+- **Mocked** covers useful build or review work that can happen against a draft
+  interface. Use the project’s preview and access controls if applicable.
+  Keep mocks replaceable and record the assumptions that would cause rework if
+  they change.
+- **Live** covers real integration, verification, rollout, and any cleanup of
+  temporary work. Record the exact API behavior or availability needed, who
+  owns it, and the release checks. Get authorization before changing production
+  rollout or access.
 
-These three usually fit:
+Include only stages the project needs. Within them, let independent work start
+as soon as its own dependencies are ready. When one tracker holds milestones
+from several teams, name the owner where that helps readers.
 
-- **Foundation:** what has to exist before any page can be built, such as a
-  new way to fetch data, mocks, or preview access controls.
-- **Mocked:** pages built on mock data that follows the data contract, so they
-  can be previewed before the backend lands.
-- **Live:** hooking up the real data, then cutover and cleanup of temporary
-  routes. Blocked by the backend work.
+## Build items
 
-Leave out a milestone the project doesn't need. A feature that uses data the
-app can already fetch may have no Foundation work.
-
-Order inside each milestone by what has to be true first. The gate lands
-before any page that needs gating. Mocked tickets that don't need the
-foundation can start early.
-
-When the issue tracker project also holds another team's milestones on a different
-cadence, prefix mine with my side's name, like "FE: Mocked", so it's clear
-which are mine.
-
-## Build tickets
-
-- One outcome per ticket. Link the implementation plan section and, for UI
-  work, the data contract. Keep mechanics in the plan, not the ticket.
-- Acceptance criteria are outcomes a reviewer can check, not a restatement of
-  the plan.
-- A Mocked ticket says it follows the data contract, with mocked data until
-  the hook-up ticket lands.
-- The hook-up ticket is blocked by the backend tickets it needs. Backend gates
-  that have no ticket go in the tracker as a question ("Is this part of
-  <ticket>, or does it need its own?"), and the hook-up ticket links those
-  rows.
-- Don't file tickets that wait on an open answer. Note them in the tracker
-  row instead.
-- When the plan says a piece is modeled on something that exists, list that
-  precedent's parts, like its sync job, and check each one has a ticket or is
-  left out on purpose.
-
-## Someone else's tickets
-
-The PM or another team may have filed tickets in the project. They're not a
-structure I have to follow.
-
-- Reuse one when it matches a screen or outcome I'm building. Move it into my
-  milestone, assign it to me, and add my criteria under a clear divider with
-  my name when I've approved those changes.
-- Leave their text above the divider alone.
-- Don't create tickets for another team's work. Ask them in the tracker.
-
-## When the plan changes
-
-When a decision moves work between tickets:
-
-- Rewrite each affected ticket in full, not as a diff.
-- Set the blocking relations to match the new order.
-- File a short stub for work that moved out of a ticket before it has a home,
-  so the criteria aren't lost.
-- List the plan sections that now disagree, and fix them in the same pass.
+Use the project’s template when it has one. Give each item a clear title,
+the outcome, checkable acceptance criteria, and any real blocker. Link the
+relevant plan section, design, or contract where it already defines a detail.
+When a decision moves work between items, update the affected scope, blocking
+links, and plan together. Give moved work a home so it stays visible.

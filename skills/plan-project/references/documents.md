@@ -1,119 +1,63 @@
-# The four documents
+# Project documents
 
-Each doc has one job. When something doesn't fit a doc's job, it goes in
-another doc, or in the issue tracker.
-
-| Put it in | When it is |
-| --- | --- |
-| Data contract | A data point the UI shows, and where it comes from |
-| Proposal | A decision, or something frontend needs from backend |
-| Implementation plan | How we build it: file paths, mechanics, rollout steps |
-| Open questions tracker | Anything not settled, from any source |
-| Issue tracker | Status, phases, milestones, ownership, dates |
-
-Link to the issue tracker for status, phases and delivery dates so they have
-one source.
+Keep decisions and open questions in the project’s existing home when it serves
+the people who need them. A README or spec can hold the first release, work
+order, and decisions together. Link from other places that need the information.
+If the project has an issue tracker for status, owners, and dates, link to those
+issues. Give a document a narrower job when its audience or upkeep calls for it.
 
 ## Data contract
 
-**Job:** say what the API will serve the UI for the first cut, so frontend and
-backend can agree on it. The prototype designs the whole experience. This doc
-cuts it down to what will ship.
+Use a contract when two pieces of work depend on interface behavior that is
+unclear or still changing. This can happen within one team or across teams.
+Link the existing schema, spec, or examples when they already say what each
+side needs to know.
 
-Layout:
+Record the data and behavior needed for the first release. Include the source,
+meaning, and any guarantees that affect the build, such as availability,
+permissions, empty or partial results, or failures. Include later features
+when their exclusion needs to be agreed. Label draft assumptions and confirmed
+behavior, with links to any unresolved decisions. Leave each side’s internal
+implementation in its own plan.
 
-- One short intro: what the doc covers, and how to read the columns.
-- A section per page (list, then detail), and on the detail page a section
-  per tab.
-- One table per section, one row per data point the design shows:
+For a UI that consumes an API, this can be a short table.
 
-| Data point | First cut | Source | Notes |
-| --- | --- | --- | --- |
-| What the UI shows, in the UI's words | Yes, or Later | The API that serves it, or Open | What it means, plus a link to its tracker row if it's open |
+| In the first release | Source or agreement | Behavior that matters |
+| --- | --- | --- |
+| Item list | Existing list endpoint | An empty list is a valid result. |
+| Owner name | Draft response schema | Confirm whether it can be absent. Link the decision that blocks the detail view. |
 
-Rules:
-
-- List every data point, including ones that come later. Mark later ones in
-  the First cut column. Don't use a status that reads two ways ("Not planned"
-  could mean "never").
-- Source names the API only, like "the REST API" or "the GraphQL API". Leave out
-  the backend's internals (which store, which service). "Open" means it's in
-  the first cut and the backend hasn't said which API serves it yet.
-- Write in plan tense: this is what will happen.
-- Give enough detail that a row makes sense at a glance. No invented
-  shorthand.
-- When the doc goes to the backend, take out frontend-only decisions such as
-  query shapes and polling.
-- Every open row links to its tracker row.
+Organize a larger contract by how readers use it, such as by user flow or
+screen. Use terms the readers already know.
 
 ## Proposal
 
-**Job:** the decisions, and the seam with the backend. It's the review target,
-so it stays at the decision level.
-
-Outline:
-
-1. One-sentence summary of the eventual state, plain enough to quote. For
-   example: "The schema in the package defines what's available. Each frontend
-   query picks the fields it needs, and codegen gives each query a type with
-   exactly those fields."
-2. One diagram of the new pieces and how a request flows through them.
-3. What frontend builds: a short table, one row per piece.
-4. Decisions: one line each, with the reason. Record a rejected alternative
-   only when a reader would otherwise raise it, and introduce it as if they've
-   never heard of it.
-5. Where frontend meets backend: a table of what frontend relies on from the
-   backend.
-6. A link to the data contract and the open questions tracker.
-
-Leave out: file paths, PR counts, phases, the order of work, and anything
-"to be decided" (that's a tracker row).
+A separate proposal earns its place when people need to agree on an outcome,
+a design, or ownership while the implementation details are still evolving.
+Summarize the first release, relevant choices and reasons, and what each owner
+relies on. Link any open decisions and use a diagram if it clarifies how pieces
+interact. Put build mechanics in the plan people will build from.
 
 ## Implementation plan
 
-**Job:** everything a session needs to build the tickets. Decisions moved out
-of the proposal stay here with their detail, so nothing is lost.
+Use a separate plan when the work needs enough detail for multiple work items,
+builders, or sessions. For smaller work, the existing spec or work item can
+hold the relevant detail. Cover the build order, where the code fits, and repo
+precedent. Include error behavior, temporary mocks, rollout, and verification
+where those affect delivery. Link the agreed scope and decisions so readers can
+trace them. Call out the first use of a pattern when the repo has no precedent.
 
-Outline (use what applies):
+## Open questions
 
-- Big picture: diagrams of the request path and the build pipeline.
-- Developer experience: what a developer does to add a field or a page, and
-  what runs automatically.
-- Code layout, with the repo precedent each part follows.
-- Errors and partial data: what fails together and what fails alone.
-- Mocks: how the UI runs without the backend, and how to see each failure
-  state.
-- Rollout: the project's preview and access controls, and how existing
-  behavior is preserved until cutover.
-- What we need from the backend, as a list of asks.
+Start with a section in the plan or with issues in the tracker already in use.
+Use a separate tracker when questions span enough people or conversations that
+answers are being missed or reopened. A row should make sense without the
+reader having followed the original conversation.
 
-Leave out: open items (they go to the tracker), phases and milestone numbers
-(they're in the issue tracker), and a log of reviews.
+| Question and who can answer it | Current assumption | What the answer changes or blocks |
+| --- | --- | --- |
+| Can an item have no owner? Ask the API owner. | The draft response allows it. | Determines whether the detail view needs a missing-owner state. |
 
-## Open questions tracker
-
-**Job:** the one home for everything not settled. Other docs link to it
-instead of listing questions.
-
-Layout:
-
-- An Open table for backend questions, and a separate one for design and
-  product questions, so each person can work through just their own table.
-- A Resolved table under them.
-- Detail stays inside each row, so the reader doesn't jump around the doc.
-- Few columns, so the table fits the page without a horizontal scroll.
-
-| Question | What we're going with for now | What this means | Needed by | Answer |
-| --- | --- | --- | --- | --- |
-
-Rules:
-
-- "What this means" says in plain words what the answer changes for the
-  frontend: extra loading states, a page that waits, a ticket that moves.
-- "Needed by" names the ticket the answer blocks, never a date. Dates live in
-  the issue tracker.
-- Write questions as asks to a team, never "questions for <person>".
-- When an answer changes another doc, make that edit, then move the row to
-  Resolved with the answer.
-- Document a stated intent as intent ("the backend intends to serve both API
-  versions") until it's confirmed.
+Link to the work that needs the answer. When an answer lands, record it and
+update the affected scope, contract, or work items. Keep reliable links to
+settled decisions so a later session can pick up the work.

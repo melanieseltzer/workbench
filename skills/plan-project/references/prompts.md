@@ -1,207 +1,84 @@
-# Prompts for other sessions
+# Review, handoff, and audit prompts
 
-I run reviews and audits in fresh sessions so each read isn't anchored on
-the last one. When I ask for a prompt, fill in one of these templates with
-real links, ids and file paths. A fresh session knows only what the prompt
-says, so put everything it needs in the prompt. Write it out in full, in a
-markdown block.
+Use these when the user asks for a prompt for a fresh session. Fill in real
+links, paths, and revisions. Include only sources that exist and matter. Name
+any missing source that limits the work. Give the recipient enough context to
+start without the original conversation, and include the settled decisions
+that apply.
 
-Every prompt has the same parts: the goal, the sources, what's settled, what
-to check, and what to return.
-
-Fill "what's settled" from the decisions in the proposal and the
-implementation plan, the tracker's Resolved table, and the dismissed findings
-in the project's memory note.
-
-## Review a doc
+## Review a plan or work item
 
 ```markdown
-Please review my <proposal | plan | data contract>: <link>
+Review <plan or work item> for <first release or outcome>.
 
-I'm most interested in whether it:
-- follows our repo's conventions (nothing that goes against the norms)
-- follows industry norms for <tech> (I don't have much experience with it)
-- has any serious problems, or things likely to come up
-- achieves what the <spec or RFC> and the design prototype need
+Use <relevant sources, revisions, and existing discussion>. The agreed scope
+and settled decisions are <scope and decisions>.
 
-Sources:
-- Repos: <repos and the branches or revisions to review>
-- <Spec or RFC>: <link>
-- Design prototype: <link>
-- <Other linked docs, and whether to skip them>
+Check whether the plan delivers the outcome, orders work by real dependencies,
+and follows relevant repo precedents. Read the specific evidence the plan
+depends on. Identify discrepancies that would change scope, acceptance criteria,
+or the ability to ship.
 
-Settled. Don't reopen these:
-- <one line per decision>
-
-Read the comments on the doc first, so you don't flag something I already know.
-Report critical findings only, ranked, each with a confidence level. Don't
-edit anything until I say go.
+Report the material findings in order of impact, with the source and what
+would change. Flag decisions the owner needs to make. If asked, give a
+confidence level and what would change it. Return findings before editing.
 ```
 
-## Review a ticket plan
-
-Use before building, in a fresh session so the review isn't anchored on the
-session that wrote the plan.
+## Hand off a work item
 
 ```markdown
-Review the ticket plan for <TICKET>, "<title>", at
-`local/plans/<ticket>-<slug>-plan.md` in the <repo>. Don't edit
-anything until I say go.
+Work on <issue or named outcome>. Confirm the current branch when applicable.
 
-## Sources
-- The ticket: <link>, with relations and comments
-- Implementation plan: <link>, especially <sections>
-- Proof-of-concept branch, reference only: <branch, which files matter>
-- Design prototype, for design intent only: <link, what to skip>
-- Repos: <repos and the branches or revisions to review>
+The scope and checks for success are <outcome and acceptance criteria>. The
+relevant sources and repo precedents are <links, paths, and revisions>. The
+settled decisions are <decisions>. The dependencies or remaining questions
+are <items that matter for this work>.
 
-## Settled. Don't reopen these.
-- <one line per decision>
-
-## What to check
-1. Does the plan deliver every acceptance criterion, and nothing another
-   ticket owns?
-2. Precedence: the ticket beats the implementation plan, the implementation
-   plan beats the proof of concept. Flag where the plan follows the wrong
-   source.
-3. Does each part follow a repo precedent? Name the first use of any pattern.
-4. What's likely to fail when built as written?
-
-## Output
-- A confidence percentage that the plan ships the ticket as written, and
-  what would raise it.
-- Findings that block shipping, ranked, each with a confidence level and a
-  trace.
-- Anything that would change the ticket's acceptance criteria. The ticket
-  edit is mine.
+Use the agreed work item for scope. Flag conflicts that would change the
+acceptance criteria before building. Check the result against those criteria
+and the repo’s relevant checks. Follow the user’s instructions for edits and
+any external actions.
 ```
 
-## Audit against what shipped
-
-Use after a backend PR merges or a big decision changes.
+## Audit after a change
 
 ```markdown
-Re-audit the <project> work: my docs, my tickets, and the code, against
-what the backend has actually shipped. Tell me the state of the world and what
-needs to happen next. Report first. Don't edit any doc, ticket or code until I
-say go.
+Reconcile <project and first release> against <the changed decision, spec,
+implementation, or release>. Report first.
 
-## Context
-<What I own, the tracker project, what shipped and when, and the sources and
-revisions from the last audit, including any approved fixes still pending.>
+Use <current sources and relevant revisions, plus the last audit if one
+exists>. Use release or deployment evidence if the question is what shipped.
+Say what is merged and what users can use, and mark release status unknown when
+the evidence is missing.
 
-## Sources
-- Live docs (exactly these; don't recreate deleted ones): <links and ids>
-- Backend: <repo, paths, and default or release branch>. Fetch and record the SHA.
-- Frontend: <repo, paths, and default or release branch>. Fetch and record the SHA.
-- Deployment or release evidence, when available: <source and deployed revision>.
-- Specs: <links>
-- Issue tracker: <project, milestones, ticket ranges>
+Check what the change confirms or contradicts in the plan, dependencies, and
+work items. Check any affected contracts, open questions, and links. For a
+changing interface, compare what the plan depends on with actual behavior.
+Consider response shape, missing or partial data, failures, access, limits,
+and rollout where relevant.
 
-## Settled. Don't reopen these.
-- <one line per decision>
-
-## What to check
-1. Backend drift since <date>, with file:line for each change.
-2. Every claim in the docs that the shipped code contradicts: quote it and
-   cite the file:line.
-3. The data contract: does every source name something that really exists?
-4. The tracker: open rows now answered, resolved rows that are wrong, and
-   questions living outside the tracker.
-5. Issue tracker: ticket text against the code and docs, missing tickets, stale or
-   duplicate tickets.
-6. Links that point at deleted docs.
-
-## Output
-- Lead with what has shipped in three or four sentences, using the deployment
-  or release evidence. Say if the deployed revision is unknown. Call out
-  relevant merged work still waiting to ship, what's blocked, and on whom.
-- Then findings ranked by reach, each with a confidence level and a trace.
-  Report only what you traced, not speculation.
-- Split them into clear-cut fixes to apply on go, and calls that need me. End
-  with the calls as one question.
-- Give doc edits as exact before and after text, and ticket text in full in a
-  markdown block.
-- Record the revisions checked and the specific fixes pending approval or
-  carried over from an interrupted pass.
+Lead with what changed, what can start or ship, and what is blocked. Trace
+each material finding to its source. List exact proposed updates and where
+they belong, call out decisions that need an owner, and record the evidence
+and revisions checked.
 ```
 
-## Compare my side with theirs
+For a comparison before release, use the current plan and the first real
+implementation, such as a PR, schema, or test deployment. For each material gap,
+state what each side expects, what needs to change, and who can make the change.
+Keep draft behavior provisional until it is confirmed.
 
-Use when the other team opens its first real PR and my plan was written
-against a draft.
+## Applying an approved reconciliation across shared sources
 
-```markdown
-# Is the <frontend> directionally aligned with the <backend PR>?
+Keep this detail for changes that touch several shared docs or issues, or need
+to be safe to resume. Record each intended result and its exact destination in
+the existing project notes or progress report. Before each write, re-read the
+destination and the evidence behind it. Apply the change only if the evidence
+and destination still match what was approved. Use revision checks when
+available. Verify the result and record the live link or revision.
 
-## Goal
-<What I own, what I wrote before their PR existed.> Tell me where I'm
-directionally wrong, where I'm right, and what to change first. I care about
-direction, not lint.
-
-## Inputs
-<My PR, docs and key files; their PR and key files, with paths.>
-
-## Compare these seams, one at a time
-For each: what they do, what I assume, whether the gap is directional or
-cosmetic, and who moves (I change, ask them, or fine as is).
-1. <Contract shape>
-2. <Failure and partial-data behavior>
-3. <HTTP errors>
-4. <Transport and auth>
-5. <Types and codegen>
-6. <Cost limits and polling>
-7. <Each page's data model>
-8. <Rollout dependencies: what can I demo, and when?>
-9. <Sentences in my docs their PR now contradicts>
-
-## Already known, don't re-report
-- <one line each>
-
-## Output
-1. A verdict in two or three sentences.
-2. Ranked findings with file:line on both sides, severity and who moves.
-3. Asks for them, phrased as questions, only what I can't absorb myself.
-4. Doc edits as a checklist of sections.
-5. What's fine: decisions their PR confirms, so I stop second-guessing them.
-
-Verify every claim against the files. If you can't read something, say so
-instead of guessing.
-```
-
-## Work on a ticket
-
-```markdown
-Work on <TICKET>, "<title>". The branch is `<branch>`. Run
-`git branch --show-current` first to confirm you're on it.
-
-## Step 1: Load all context yourself, in full
-Do the reads yourself, not through a subagent, because a summary drops the
-details this ticket depends on. Don't cut output short; save large output to
-the scratchpad and read it from there.
-1. The ticket, with relations and comments, and the tickets it hands work to.
-2. The implementation plan, in full, then <sections> again closely.
-3. The proof-of-concept branch, reference only: <how to read the diff, which
-   files matter, what already landed on main>.
-4. The design prototype, for design intent only: <how to read it without
-   checking it out, which folders, what to skip>.
-5. Repo docs and skills: <list>, and existing precedents: <files>.
-
-## Step 2: Context report, then stop
-Before writing code, report: what to keep, change or drop from the proof of
-concept; the prototype compared with this ticket's first cut; conflicts between
-sources (the ticket beats the implementation plan, the implementation plan
-beats the proof of concept); and open questions. Wait for my go-ahead.
-
-## Scope
-In scope: <from the acceptance criteria>
-Out of scope: <what other tickets own>
-
-## Settled. Don't reopen these.
-- <one line per decision>
-
-## How to work
-- Build in small units: <list>. Run <check command> after each.
-- <Browser check, if any.>
-- Don't commit, push, or comment on any PR.
-```
+On resume, check live destinations even for updates marked pending. Before
+repeating a create, look in the approved project for the same outcome. Reuse a
+single exact match. If the result is uncertain or the change now needs different
+approval, leave that item pending, state why, and continue with independent
+approved work.
