@@ -1,9 +1,9 @@
 # Review, handoff, and audit prompts
 
-Use these when the user asks for a prompt for a fresh session. Fill in real
-links, paths, and revisions. Include only sources that exist and matter. Name
-any missing source that limits the work. Give the recipient enough context to
-start without the original conversation, and include the settled decisions
+Use these to draft a work-item handoff or a prompt for a fresh session. Fill in
+real links, paths, and revisions. Include only sources that exist and matter.
+Name any missing source that limits the work. Give the recipient enough context
+to start without the original conversation, and include the settled decisions
 that apply.
 
 ## Review a plan or work item

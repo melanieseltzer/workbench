@@ -71,9 +71,13 @@ Start with these outputs for the common cases.
   item's outcome and checks. When sources conflict, use the agreed work item
   for scope and surface anything that would change its acceptance criteria.
   Use an established place for a saved plan, or draft it in the reply. Check
-  the result against the acceptance criteria and relevant repo checks. See
-  [review, handoff, and audit prompts](references/prompts.md) when asked for a
-  fresh-session prompt or when reconciling several shared sources.
+  the result against the acceptance criteria and relevant repo checks.
+- For a **handoff**, use [Hand off a work item](references/prompts.md#hand-off-a-work-item)
+  to draft a standalone prompt with the scope, checks, settled decisions, and
+  dependencies.
+
+Use the [review and audit prompts](references/prompts.md) when asked for a
+fresh-session prompt or when reconciling several shared sources.
 
 ## Work within the user's request
 

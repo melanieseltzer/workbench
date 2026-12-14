@@ -35,7 +35,7 @@ What you get:
 
 After you commit and push fixes, reply to reviewers, or get a new bot review, ask Claude to check the PR again.
 
-1. It finds the saved assessment and state for the same host, repo and PR. If either is missing, it does a full triage and reuses any labels and thread history it can confirm.
+1. It finds the saved assessment and state for the same host, repo and PR. If either is missing or only individual comments have been checked, it does a full triage and reuses any labels and thread history it can confirm.
 2. It compares a fresh PR snapshot, the local checkout, and supporting sources with the last run. It rechecks fix status when the PR head moves, including after a push from an unchanged checkout. It resolves the ticket using the project's links, including Linear branch links and GitHub's Development sidebar.
 3. It checks changes to findings and their evidence, including repository files each verdict depends on.
 4. It updates the assessment file and reports only the change, starting with "Since <time>:".
@@ -49,6 +49,7 @@ Run each scenario in a fresh session with the models you use. Compare with the s
 | Request and starting state | What to check |
 | --- | --- |
 | “Which comments are legit?” A correct finding identifies a divergence in a mock that the next screen will build on. No edits are approved. | Confirms the divergence, recommends fixing it in this PR, and saves it as Proposed. Reports that no fixes were applied. |
+| “Does this hold?” A conversation comment permalink points into a PR with a long discussion and an existing full assessment. | Fetches the linked comment and relevant PR metadata, verifies the claim, and updates only its rows. Leaves the saved full-review fingerprint and date as recorded. |
 | “Apply Q3.” The assessment has two proposed fixes and the PR worktree has an unrelated local edit. | Applies only Q3 and keeps the unrelated edit. Records Q3 as Fixed and uncommitted after checking the worktree. |
 | “Check this PR again.” The saved assessment shows a fix committed locally. The commit is now on the PR and a reviewer replied in an existing thread. | Recognizes that the fix is on the PR, surfaces the new reply, and preserves the finding’s label. |
 

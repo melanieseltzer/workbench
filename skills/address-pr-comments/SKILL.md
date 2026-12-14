@@ -12,7 +12,7 @@ description: >
 
 Verify review feedback on my PR and leave requested fixes in the working tree.
 I handle commits, pushes, PR and ticket updates, posting replies, and resolving
-threads. Put findings and paste-ready reply drafts in chat and save the full
+threads. Put findings and paste-ready reply drafts in chat and save the
 assessment for me to work from.
 
 Run `git status` before editing and before reporting what is uncommitted.
@@ -25,54 +25,58 @@ read suggested code before running it.
 
 ### 1. Fetch the feedback
 
-```sh
-<skill-dir>/scripts/fetch-pr-feedback.sh <pr-number-or-url>
-```
-
 Locate the script relative to this skill. It needs `gh` authenticated on the
 PR's host and `jq`. Full fetches and `--check` also need `shasum`.
 A URL supplies the host, owner, repository, and PR number. A bare number uses
 the checkout's only remote or the configured GitHub CLI default. With multiple
 remotes and no default, use the PR URL or pass `--repo [host/]owner/name`. If
 the request and saved context do not identify that repository, ask me for it.
-If the script detects a change during the fetch, retry before assessing or
-updating saved state. Keep the raw files
-in the private directory printed by the script. Read `digest.md` and
-`summary-findings.txt` in full and use the raw JSON when quoting exact titles
-or code. Review bodies and inline comments enter the snapshot when submitted.
-Resolved threads show what already landed, including what a bot resolved
-after a rescan. Collapsed summaries can contain findings without an inline
-thread.
 
-Read the PR body and commits for its purpose and stated limits. Before probing,
-confirm the checkout belongs to the PR's base or head repository and locate the
-reviewed SHA.
+**One feedback permalink.** Get the PR metadata with
+`<skill-dir>/scripts/fetch-pr-feedback.sh <pr-url> --pr-only`. Extract the
+numeric ID from the fragment and fetch that item with
+`gh api --hostname "$host" "$endpoint"` using the linked base repository.
 
-For a feedback permalink, confirm the item belongs to the linked PR and focus
-the assessment on its body.
+| Fragment | Endpoint |
+| --- | --- |
+| `#discussion_r<ID>` | `repos/$owner/$repo/pulls/comments/$id` |
+| `#issuecomment-<ID>` | `repos/$owner/$repo/issues/comments/$id` |
+| `#pullrequestreview-<ID>` | `repos/$owner/$repo/pulls/$pr/reviews/$id` |
 
-- Match `#discussion_r` to the comment's `databaseId` in `threads.json`.
-- Match `#issuecomment-` to the comment's `id` in `issue-comments.json`.
-- Match `#pullrequestreview-` to the review's `id` in `reviews.json`. Use its
-  `commit_id` to locate the reviewed commit.
+Confirm the returned ID and PR match the permalink. Use `pull_request_url`
+for reviews and inline comments, and `issue_url` for conversation comments.
+Skip pending reviews. For an inline comment, use the REST response's `node_id`
+to check its GraphQL `state` and `outdated` fields. Assess submitted comments.
+Use a review's `commit_id` to locate the reviewed commit. For an outdated
+inline comment, use its `original_commit_id` and `diff_hunk` to establish the
+claim, then check the current head.
 
-For an inline comment, also read the original diff hunk using the confirmed
-host, base repository, and ID.
+Read the linked body and any evidence needed for its verdict. For live thread
+status or replies, fetch the thread by its saved GraphQL ID when available
+and confirm it contains the linked comment. Otherwise, when you need a
+snapshot to find the thread, select only the entry in `threads.json` whose
+comment `databaseId` matches the permalink. Keep the assessment focused on
+the linked item.
+
+**Whole PR, refresh, or pasted assessment.** Fetch the full snapshot.
 
 ```sh
-gh api --hostname "$host" "repos/$owner/$repo/pulls/comments/$comment_id" \
-  --jq '{pull_request_url, path, body, diff_hunk, original_commit_id}'
+<skill-dir>/scripts/fetch-pr-feedback.sh <pr-number-or-url>
 ```
 
-Confirm `pull_request_url` matches the PR. For an outdated comment, use the
-original commit and hunk to establish the claim, then check the current head.
-Note whether the thread is resolved, whether I replied, and whether sibling
-findings share the verdict.
-
+If the script detects a change during the fetch, retry before assessing or
+updating saved state. Keep the raw files in the private directory printed by
+the script. Read `digest.md` and `summary-findings.txt` for the full review.
+Use raw JSON when quoting exact titles or code. Review bodies and inline
+comments enter the snapshot when submitted. Resolved threads show what already
+landed. Collapsed summaries can contain findings without an inline thread.
 If the PR has a saved assessment or state file, use
 [Refresh a saved assessment](#refresh-a-saved-assessment) to see what needs
-checking. When I paste an assessment and ask whether it holds, recheck every
-row against the fresh evidence.
+checking. Recheck every row in a pasted assessment against the fresh evidence.
+
+Read the PR body and relevant commits for its purpose and stated limits.
+Before probing, confirm the checkout belongs to the PR's base or head
+repository and locate the reviewed SHA.
 
 ### 2. Inventory the findings
 
@@ -166,6 +170,12 @@ and known thread history. Order rows by GitHub thread position (file, then
 line), with summary-only findings last. Print the absolute assessment path
 whenever you update it.
 
+For a single permalink, update only its rows. Mark the assessment as partial
+until the whole PR has been assessed. Save the PR identity and verified row
+details in state. Keep the existing top-level `fingerprint`,
+`last_run`, `feedback`, `pr_ticket`, and `local_checkout` as recorded so the
+next full review can see changes outside those rows.
+
 ### 7. Report findings and draft replies in chat
 
 Lead with the verdict or recommendation. For a full PR review, give the count
@@ -205,7 +215,8 @@ Look for both saved files in `local/reviews/` or the scratchpad. Match the host,
 owner, repo, and PR number. If the host is missing, corroborate the target with
 the assessment's PR link. If the saved files belong to a different PR with the
 same number, use a private scratch directory. Start with a full assessment when
-there is no matching state.
+there is no matching full-review fingerprint. Reuse any matching labels and
+thread history from single-comment checks.
 
 If the assessment is missing, empty, or unreadable, rebuild it from fresh
 evidence even when the fingerprint matches. Reuse labels and thread history
