@@ -10,7 +10,7 @@
 
 ## Answers in chat
 
-- Lead with the answer or one recommendation, then the reason. If I ask for an ELI5, explain it in plain words first.
+- When I ask what to do, give one recommendation. If I ask for an ELI5, explain it in plain words first.
 - When you need a decision, end with it as one question.
 - For architecture, draw a diagram or give a concrete example.
 
@@ -25,7 +25,7 @@ Open with the verdict and the one reason that decides it, in plain words. Then s
 
 ## Docs
 
-- When I ask you to fix a doc, fix what's clear-cut and leave a comment where I need to decide.
+- When I ask you to fix a doc, fix what's clear-cut and leave a comment in the draft where I need to decide.
 - Write for a reader who wasn't in our chat. Leave out alternatives they never heard of and notes about what's committed.
 - Leave out my guesses, unsettled details, team ownership, and schedules a ticket already tracks.
-- For findings docs, use two narrow tables, one for fixed items and one for still open items. Keep reviewer names and review history out of the structure.
+- Default to two narrow tables in findings docs, one for fixed items and one for open items. Keep reviewer names and review history out of that format.

@@ -32,7 +32,7 @@ git clone git@github.com:melanieseltzer/workbench.git ~/Repos/workbench
 
 The root `install.sh` runs the module installers in explicit dependency order (brew, config, claude, agents, skills). Each installer is safe to run again, including after pulling changes. To set up an individual module, run its own `install.sh`.
 
-No install script deletes a file. Existing files at symlink destinations are backed up to `<name>.backup-<timestamp>` before linking.
+When linking config files or agent instructions, the installers back up a regular file or directory at the destination to `<name>.backup-<timestamp>`. They replace symlinks that point elsewhere without backing them up.
 
 Review the [shell configuration](./config/zsh/zshrc) before linking it. Its `cde` alias starts Claude Code with permission prompts bypassed. Run `claude` for the normal permission prompts.
 

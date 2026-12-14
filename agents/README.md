@@ -1,44 +1,31 @@
-# agents
+# Agent instructions
 
-Shared instructions for Claude Code and Codex.
+Installing this module applies my personal defaults to Claude Code and Codex across projects.
 
-## How sessions load it
+## Install
 
-[`AGENTS.md`](./AGENTS.md) holds the shared preferences. By default, `install.sh` links it to these global instruction paths.
+Run [install.sh](./install.sh) to link [AGENTS.md](./AGENTS.md) to both global instruction paths.
 
-```
-agents/AGENTS.md  ←── ~/.claude/CLAUDE.md    Claude Code
-                  ←── ~/.codex/AGENTS.md    Codex
-```
+| Tool | Global instruction path |
+| --- | --- |
+| Claude Code | `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md` |
+| Codex | `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
 
-Codex loads the shared file by default. A nonempty `AGENTS.override.md` in the Codex config directory takes precedence. That directory defaults to `~/.codex` and can be set with `CODEX_HOME`.
+The installer backs up a regular file or directory at either path to a `.backup-<timestamp>` path before linking. If a symlink points somewhere else, the installer replaces it without a backup. Start a new session to pick up changes.
 
-If either path is already a real file, `install.sh` moves it aside to a `.backup-<timestamp>` file before linking. Sessions that were already open pick up changes when you restart them.
+In Codex, a nonempty `AGENTS.override.md` in the config directory takes precedence. [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance)
 
-## Where preferences go
+## Maintain the guides
 
-The Guides section in `AGENTS.md` tells the agent when to open each file. A chat answer calls for `VOICE.md`. A PR draft also calls for `GIT-AND-GITHUB.md`.
-
-- Put rules that apply across tasks in `AGENTS.md`.
-- Put preferences for chat, paste-ready drafts, review replies, and docs in [`VOICE.md`](./VOICE.md).
-- Put instructions for writing or editing tickets in [`TICKETS.md`](./TICKETS.md).
-- Put review standards in [`REVIEWS.md`](./REVIEWS.md) and code conventions in [`CODING.md`](./CODING.md).
-- Put Git and GitHub workflow rules and PR writing defaults in [`GIT-AND-GITHUB.md`](./GIT-AND-GITHUB.md).
-
-## Keep it short
-
-- Leave out what the agent already gets elsewhere. Check the repo's `AGENTS.md`, `CONVENTIONS.md`, README, and skills, plus the tool's built-in instructions.
-- Keep the rule and a short reason. Drop incident details like PR numbers and dates.
-- Keep it employer-neutral. Knowledge about one job's codebase belongs in that job's repos or a work-only file, not here.
+- Keep [AGENTS.md](./AGENTS.md) short. Put preferences that apply across tasks there. Link to each task-specific guide and say when to read it. Link examples from the guide that uses them.
+- Put repo setup commands, project conventions, and codebase details in that repo's docs. Put employer-specific preferences in a work-only file.
+- Keep one home for each preference. Check the guides, repo docs, skills, and tool defaults before adding a rule. State the action and give a short reason when it helps. Leave out incident details like PR numbers and dates.
+- Keep secrets out of this public repo.
 
 ## Bringing in preferences from Claude's memory
 
-Claude Code keeps its own notes in `~/.claude/projects/<project>/memory/`, separate for each project and never committed. Every so often, sort those notes.
+In Claude Code, run `/memory` and choose the option to open the auto memory folder. [Claude Code memory docs](https://code.claude.com/docs/en/memory#view-and-edit-with-memory)
 
 1. Pick out notes that are really preferences.
 2. Rewrite each one in my own voice and put it in the file where it fits.
-3. Delete the note from memory and from its `MEMORY.md`, so it isn't loaded twice.
-
-## Rules
-
-- No secrets. This repo is public.
+3. Once the preference is in the guide, remove the old note and its entry in `MEMORY.md`.
