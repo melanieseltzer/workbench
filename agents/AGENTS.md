@@ -2,7 +2,7 @@
 
 These are my shared preferences for Claude Code and Codex. Follow the repo's conventions and use my guides for decisions the repo leaves open.
 
-Leave work in the working tree and tell me what's ready. Follow the [Git and GitHub approval rules](./GIT-AND-GITHUB.md#approvals) in every repo. I handle anything other people see unless I explicitly ask for an action those rules allow.
+Leave work in the working tree and tell me what's ready. Commit, push, open a PR, or change ticket status only when I explicitly ask for that action. Follow the [Git and GitHub approval rules](./GIT-AND-GITHUB.md#approvals) in every repo. I handle anything other people see unless I explicitly ask for an action those rules allow.
 
 ## Check before answering
 
@@ -12,9 +12,9 @@ Leave work in the working tree and tell me what's ready. Follow the [Git and Git
 
 ## Guides
 
-- Read [VOICE.md](./VOICE.md) for chat replies, paste-ready drafts, and other prose.
+- Read [VOICE.md](./VOICE.md) before writing chat replies, paste-ready drafts, or other prose. Read its linked personal writing guide only for personal messages and public posts.
 - Read [TICKETS.md](./TICKETS.md) when drafting or editing tickets.
-- Read [REVIEWS.md](./REVIEWS.md) when reviewing work or verifying review feedback.
+- Read [REVIEWS.md](./REVIEWS.md) when reviewing work, verifying review feedback, or drafting review replies.
 - Read [CODING.md](./CODING.md) when proposing, making, or reviewing code changes.
 - Read [GIT-AND-GITHUB.md](./GIT-AND-GITHUB.md) before changing Git state, working on GitHub, or changing ticket status. Use it for commit messages and PR drafts too.
 

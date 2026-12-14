@@ -17,7 +17,7 @@ In Codex, a nonempty `AGENTS.override.md` in the config directory takes preceden
 
 ## Maintain the guides
 
-- Keep [AGENTS.md](./AGENTS.md) short. Put preferences that apply across tasks there. Link to each task-specific guide and say when to read it. Link examples from the guide that uses them.
+- Keep [AGENTS.md](./AGENTS.md) short. Put preferences that apply across tasks there. Link to each task-specific guide and say when to read it. Link examples and narrower guides from the guide that uses them. Read them only for the relevant task.
 - Put repo setup commands, project conventions, and codebase details in that repo's docs. Put employer-specific preferences in a work-only file.
 - Keep one home for each preference. Check the guides, repo docs, skills, and tool defaults before adding a rule. State the action and give a short reason when it helps. Leave out incident details like PR numbers and dates.
 - Keep secrets out of this public repo.
