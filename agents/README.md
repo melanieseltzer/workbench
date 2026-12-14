@@ -20,8 +20,8 @@ If either path is already a real file, `install.sh` moves it aside to a `.backup
 The Guides section in `AGENTS.md` tells the agent when to open each file. A chat answer calls for `VOICE.md`. A PR draft also calls for `GIT-AND-GITHUB.md`.
 
 - Put rules that apply across tasks in `AGENTS.md`.
-- Put preferences for chat, paste-ready drafts, and review replies in [`VOICE.md`](./VOICE.md).
-- Put instructions for writing or editing tickets and Claude docs in [`TICKETS.md`](./TICKETS.md) and [`CLAUDE-DOCS.md`](./CLAUDE-DOCS.md).
+- Put preferences for chat, paste-ready drafts, review replies, and docs in [`VOICE.md`](./VOICE.md).
+- Put instructions for writing or editing tickets in [`TICKETS.md`](./TICKETS.md).
 - Put review standards in [`REVIEWS.md`](./REVIEWS.md) and code conventions in [`CODING.md`](./CODING.md).
 - Put Git and GitHub workflow rules and PR writing defaults in [`GIT-AND-GITHUB.md`](./GIT-AND-GITHUB.md).
 

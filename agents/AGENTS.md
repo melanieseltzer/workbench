@@ -4,10 +4,9 @@ Anything other people see is mine to do. Leave work in the working tree and tell
 
 ## Guides
 
-Read [VOICE.md](./VOICE.md) when answering me, drafting text for me to paste, or editing prose.
+Read [VOICE.md](./VOICE.md) when answering me, drafting text for me to paste, or writing or editing prose.
 
 - When drafting or editing a ticket, also read [TICKETS.md](./TICKETS.md).
-- When writing or editing a Claude doc, also read [CLAUDE-DOCS.md](./CLAUDE-DOCS.md).
 - When reviewing work or verifying review feedback, read [REVIEWS.md](./REVIEWS.md).
 - When proposing, making, or reviewing code changes, read [CODING.md](./CODING.md).
 - Before changing Git state, drafting or editing a commit message or PR, working on GitHub, or changing ticket status, read [GIT-AND-GITHUB.md](./GIT-AND-GITHUB.md).
