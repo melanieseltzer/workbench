@@ -19,9 +19,9 @@ and follows relevant repo precedents. Read the specific evidence the plan
 depends on. Identify discrepancies that would change scope, acceptance criteria,
 or the ability to ship.
 
-Report the material findings in order of impact, with the source and what
-would change. Flag decisions the owner needs to make. If asked, give a
-confidence level and what would change it. Return findings before editing.
+Report material findings in order of impact. Give the source, what would
+change, and a confidence level for each finding. Flag decisions the owner
+needs to make. Return findings before editing.
 ```
 
 ## Hand off a work item

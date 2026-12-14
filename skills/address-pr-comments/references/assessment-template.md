@@ -1,17 +1,16 @@
 # Assessment file layout
 
+## Contents
+
 - [Assessment template](#assessment-template)
 - [State file](#state-file)
 
 ## Assessment template
 
-Save as `local/reviews/pr-<n>-review-assessment.md` when the repo gitignores
-`local/`, else in the scratchpad. Print the absolute path every time you
-write it.
-
 The file is for me to work from while I resolve threads on GitHub. Rows are in
 thread order (file, then line), summary-only findings last. Labels are from
-the first read and never change. Titles are the bot's exact text.
+the first read and never change. Titles are the bot's exact text. Replace the
+example findings, links, and values with evidence from the PR.
 
 ````markdown
 # PR <n> review assessment
@@ -33,8 +32,7 @@ paste-ready reply in a fenced code block.
 
 | # | Finding (exact title) | Link | Bot's fix | Why it holds | Action | What changed |
 |---|---|---|---|---|---|---|
-| Q3 | **Mock orders show made-up refunds** | [thread](...#discussion_r<id>) | Seed the nullable fields as `null` before overrides | A probe showed made-up refunds on `<n>` of `<m>` paid orders. The store generates any key left out, nullable or not. | Proposed | No edit applied. |
-| Q10 (a) | **Mock-branch tests can miss unexpected calls**, the zero-count half | [summary, no thread](...#issuecomment-<id>) | Use `toHaveBeenCalledTimes(0)` | The repo's testing rules ban a bare `toHaveBeenCalled()`. | Fixed | Uncommitted. Updated every call site in the file. No new test. Other half: last section. |
+| Q3 | **Mock orders show made-up refunds** | [thread](https://github.com/example/storefront/pull/123#discussion_r456) | Seed the nullable fields as `null` before overrides | High confidence. A probe found made-up refunds on 3 of 10 paid orders. The mock store generates values for absent keys. | Proposed | No edit applied. |
 
 ## Accurate, not a change for this PR
 
@@ -47,7 +45,7 @@ line breaks, and I read the row and copy the reply in one place.
 
 - **What is accurate:** the service takes the completeness flag from the live page and keeps the history error separate. The mock couples the two.
 - **Why not this PR:** the ticket requires the incomplete page to be reachable; the mock reaches it inside the history-outage scenario instead of a new one. The scenario JSDoc now says so.
-- **Confidence:** backend at the pinned commit and the ticket. Judgment call on the scenario shape.
+- **Confidence:** high on the behavior, based on the pinned backend and the ticket. Medium on whether to split the scenario.
 
 ```markdown
 Deferring to KEY-____. The ticket needs the incomplete page reachable, and the mock reaches it in the history-outage scenario rather than a new one.
@@ -61,7 +59,7 @@ Deferring to KEY-____. The ticket needs the incomplete page reachable, and the m
 
 - **What is accurate:** the mock accepts queries larger than the service allows.
 - **Why not this PR:** a mock renders pages and does not copy service guards. Page queries are a few hundred bytes. Permanent decline, not a deferral.
-- **Confidence:** backend at the pinned commit, no judgment left.
+- **Confidence:** high, based on the backend at the pinned commit and the query sizes in the PR.
 
 ```markdown
 Not changing this. A mock renders pages and does not copy the service's guards, and page queries are a few hundred bytes.
@@ -77,6 +75,8 @@ Not changing this. A mock renders pages and does not copy the service's guards, 
 
 - **Bot's fix:** make the resolver the subject.
 - **Why it does not hold:** not passive: "thrown" is a participial adjective after `is`. The reword reads better anyway.
+- **Confidence:** high, based on the sentence structure.
+- **What changed:** reworded the sentence. The edit is uncommitted. No new test.
 
 ```markdown
 Reworded.
@@ -88,7 +88,7 @@ Reworded.
 
 - **Bot's fix:** split into focused tests.
 - **Why it does not hold:** one query, assertions on one response. Qodo's own precedent, #NNNN, declined this split.
-- **Confidence:** precedent, no judgment left.
+- **Confidence:** high, based on the repo's precedent for the same test shape.
 
 ```markdown
 Not changing this. One scenario per test, as in #NNNN.
@@ -122,7 +122,7 @@ Column notes:
   applied edit, say what changed, whether it is uncommitted, committed locally,
   or on the PR, and whether it has a test.
 - **Confidence.** Include the verification basis and confidence with the
-  verdict, in the Why it holds column or the row's reply block.
+  verdict, in the Why it holds column or in the row's evidence above its reply.
 
 ## State file
 
@@ -132,31 +132,32 @@ saving state and ignore extra fields when reading a saved file.
 
 Save the assessment before updating this state. If only the state is available,
 use its matching labels and thread history while rebuilding the assessment
-from fresh evidence.
+from fresh evidence. The example shows the state for Q3. Include every
+assessed row when saving a full assessment.
 
-```
+```json
 {
-  "pr": <n>,
-  "repo": "<host>/<owner>/<repo>",
+  "pr": 123,
+  "repo": "github.com/example/storefront",
   "fingerprint": {"sha256": "<hash>"},
   "last_run": "<timestamp>",
   "pr_ticket": "<canonical ticket URL>",
-  "local_checkout": {"branch": "<branch>", "head": "<sha>", "clean": true, "pr_head": "<sha>"},
+  "local_checkout": {"branch": "<branch>", "head": "<sha>", "clean": false, "pr_head": "<sha>"},
   "feedback": {
     "pr": {"head": "<sha>", "base_ref": "<branch>", "base_sha": "<sha>", "live_base_sha": "<sha>", "state": "OPEN", "title_hash": "<hash>", "body_hash": "<hash>"},
-    "threads": {"<thread id>": {"resolved": true, "outdated": false}},
+    "threads": {"PRRT_...": {"resolved": false, "outdated": false}},
     "comments": {"<kind>:<id>": "<body hash>"}
   },
   "rows": {
     "Q3": {
       "title": "Mock orders show made-up refunds",
-      "url": "https://github.com/<owner>/<repo>/pull/<n>#discussion_r<comment id>",
-      "comment_id": "<comment id>",
+      "url": "https://github.com/example/storefront/pull/123#discussion_r456",
+      "comment_id": "456",
       "thread_id": "PRRT_...",
       "path": "<path/to/file>",
-      "thread": "resolved",
+      "thread": "open",
       "bucket": "fixed",
-      "action": "Fixed",
+      "action": "Proposed",
       "verified_at": "<sha>",
       "repo_paths": ["<path/to/file>", "<path/to/dependency>"],
       "pr_ticket": "<canonical ticket URL>",
@@ -194,8 +195,9 @@ from fresh evidence.
   by source (`thread`, `conversation`, or `review`) and ID. Compare IDs,
   statuses and hashes to recognize additions, edits and removals, including
   edits to review bodies whose submission time stays the same.
-- **rows.** Keyed by label. `title` is the match key for bot findings, since
-  bots renumber their summaries. Keep the existing `bucket` value `fixed` for
+- **rows.** Keyed by label. Match inline findings by `thread_id` and claim.
+  Match summary-only findings by bot, source, and exact `title`, since bots
+  renumber their summaries. Keep the existing `bucket` value `fixed` for
   **Accurate, belongs in this PR**. The `action` records whether the edit is
   proposed or applied. `path` is empty for summary-only findings
   that name no file. `comment_id` is the first comment's `databaseId` from

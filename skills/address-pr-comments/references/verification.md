@@ -1,5 +1,7 @@
 # Verifying a finding
 
+## Contents
+
 - [The code, by running it](#1-the-code-by-running-it)
 - [The other repo, at the pinned commit](#2-the-other-repo-at-the-pinned-commit)
 - [The ticket's accepted decisions](#3-the-tickets-accepted-decisions)
@@ -7,63 +9,57 @@
 - [Reach](#reach)
 - [Precision that gets sent back](#precision-that-gets-sent-back)
 
-A bot reads the diff and sometimes one other repo. It does not read the
-ticket, the PR body, repo precedent, or the scope of the rule it quotes. Each
-check below closes one of those gaps. Record which checks a row passed; the
-verdict's confidence comes from that list.
+Use the checks that bear on the verdict. Record what each check established
+and what evidence is still missing.
 
 ## 1. The code, by running it
 
-Reading the code tells you what it should do. A probe tells you what it does.
-When the finding is about runtime data (generated values, defaults, ordering,
-what a function returns), run a throwaway test in a disposable worktree at the
-revision being reviewed. If the behavior depends on local changes, copy only
-the relevant changes to that worktree. Use a new test filename. In a TypeScript
-repo with Vitest, for example:
+For a runtime finding, write a test that asserts the expected behavior for an
+input the product can produce. Run it in a disposable worktree at the reviewed
+revision. If the behavior depends on local changes, copy only the relevant
+changes. Use a new test filename. A Vitest probe for refunded orders appearing
+in a paid-orders list could look like this.
 
-```sh
-cat > <dir-of-the-code>/zz-probe.test.ts <<'EOF2'
-// @vitest-environment node
-import { writeFileSync } from "node:fs";
+```ts
 import { expect, test } from "vitest";
-import { thing } from "~/path/to/thing";
+import { listPaidOrders } from "./orders";
 
-test("probe", async () => {
-	const result = await thing(/* the input the finding describes */);
-	writeFileSync("<scratchpad>/probe.json", JSON.stringify(result, null, 1));
-	expect(result).toBeDefined();
+test("excludes refunded orders from the paid-orders list", () => {
+	const orders = [
+		{ id: "paid-order", status: "paid" },
+		{ id: "refunded-order", status: "refunded" },
+	] as const;
+	expect(listPaidOrders(orders).map((order) => order.id)).toEqual(["paid-order"]);
 });
-EOF2
-<the repo's test command> <dir>/zz-probe.test.ts > <scratchpad>/probe.log 2>&1
 ```
 
-Check the test command's exit status and read the log. Apply a proposed fix
-in the disposable worktree and run the probe again. Remove that worktree
-after recording the results. Keep the user's checkout, index and stash intact.
+Run the repo's test command for the probe and read the exit status and output.
+Confirm the failure matches the review claim. Apply the proposed fix in the
+disposable worktree and rerun the same probe. Remove that worktree after
+recording both results. Keep the user's checkout, index, and stash intact.
 
-Also probe the fix's known hazards. For example, seeding `null` into a
-GraphQL mock store has a known issue, so a probe should confirm the store
-honors an explicit null before the row says "apply as written".
+Probe any behavior the proposed fix relies on. For a fix that seeds `null` into
+a GraphQL mock store, verify that the pinned version preserves the seeded value
+before recommending the fix as written.
 
 ## 2. The other repo, at the pinned commit
 
 Cross-repo findings ("the backend does X, this mock does Y") are checkable
 and must be checked. Read the other repo at the commit the PR pins, not at
 main. The pin is usually recorded next to the synced file, like a README
-beside a generated schema.
+beside a generated schema. Set `checkout`, `sha`, `file`, `scope`, and
+`pattern` from the pinned source and the claim. If you need to find the PR
+for a backend branch, set `repository` to its `owner/name` and set `branch`.
 
 ```sh
-cd <other-repo-checkout>
-git cat-file -e <sha> 2>/dev/null || git fetch -q origin <sha>
-git show <sha>:<path/to/file> | sed -n '30,60p'
-git grep -n -iE 'pattern' <sha> -- '<path/>'
-gh pr list --repo <owner>/<other-repo> --head <branch> --state all --json number,title,url
+git -C "$checkout" cat-file -e "$sha^{commit}" 2>/dev/null || git -C "$checkout" fetch -q origin "$sha"
+git -C "$checkout" show "$sha:$file" | sed -n '30,60p'
+git -C "$checkout" grep -n -iE "$pattern" "$sha" -- "$scope"
+gh pr list --repo "$repository" --head "$branch" --state all --json number,title,url
 ```
 
-Read the test the bot cites, not only the code under test. The code can look
-complete while the cited test is the line that pins the behavior, and I will
-ask "did you verify with the backend?" until that is true. If the bot cites a
-line range, open that range.
+Read the test and line range the reviewer cites. Check which inputs the
+backend accepts and what the cited test establishes about those inputs.
 
 Report the result as "the bot reads the backend correctly" when it does, even
 when the verdict is still Declined or Deferred. That sentence is what keeps
@@ -101,10 +97,9 @@ unavailable, say which verdicts still need that evidence. For trackers
 without a revision that covers all evidence used, hash the relevant text and
 supporting comments. A ticket's update time may omit edits to comments.
 
-Be precise about what the ticket requires. "The ticket requires this" and
-"the ticket requires this state to be reachable, and this coupling was the
-chosen way to reach it" are different claims. The second is usually the true
-one, and overstating it is the kind of thing I catch and send back.
+State the exact requirement. For example, if the ticket requires an
+incomplete page to be reachable, record the test scenario that makes it
+reachable and whether the ticket specifies that scenario.
 
 ## 4. The rule's scope and repo precedent
 
@@ -126,8 +121,8 @@ revision or a hash of the relevant content and replies alongside ticket evidence
 For each accurate finding, trace the failure to an input the product can
 produce today. "No page sends this filter", "queries are fixed at build time,
 and the largest is `<size>`", and "nothing calls this function yet" each
-change the bucket. Reach decides Fixed versus Deferred more often than
-correctness does.
+affect whether an accurate finding belongs in this PR. Use the action to
+record what happened to the fix.
 
 One exception: when the PR is a mock or a contract that later work builds on,
 a divergence nobody hits today still misleads the next page. Recommend fixing

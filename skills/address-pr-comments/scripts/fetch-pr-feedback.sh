@@ -18,7 +18,7 @@
 #   fingerprint.json    fingerprint of PR context and published feedback
 #
 # With a bare number, use the checkout's only remote or a configured gh default.
-# Needs gh (authenticated) and jq. Full fetches and --check also need shasum.
+# Needs gh (authenticated) and jq, plus git for checkout lookup and shasum for full fetches and --check.
 set -euo pipefail
 
 die() { printf '%s\n' "$*" >&2; exit 2; }
@@ -67,6 +67,7 @@ if [ -z "$repo" ]; then
 	if [ -n "$url_repo" ]; then
 		repo="$url_repo"
 	else
+		command -v git >/dev/null || die 'Install Git for checkout lookup, or pass a PR URL or --repo.'
 		remotes="$(git remote 2>/dev/null)" || die 'Pass a PR URL or --repo outside a GitHub checkout'
 		# Resolve the checkout across authenticated hosts before falling back to
 		# GH_HOST for accounts configured only through the environment.
@@ -113,6 +114,9 @@ if [ -n "$url_repo" ]; then
 fi
 
 fetch_pr_context() {
+	# GitHub caps linked issues at ten per PR. Keep the page flag to detect
+	# an incomplete list.
+	# https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue
 	gh api graphql --hostname "$host" -f query='
 query($owner: String!, $name: String!, $pr: Int!) {
   repository(owner: $owner, name: $name) {
@@ -149,6 +153,7 @@ if [ "$mode" = --pr-only ]; then
 fi
 
 fetch_pr() {
+	# Use GitHub's maximum page size for paginated connections.
 	{
 		printf '%s\n' "$1"
 		gh api graphql --hostname "$host" --paginate -f query='
@@ -212,6 +217,8 @@ $thread_comment_fragment" -f id="$1" \
 
 fetch_threads() {
 	local threads thread_id comments
+	# Cap nested comments at 50 to limit the initial response size.
+	# Fetch the full comment history separately for longer threads.
 	threads="$(gh api graphql --hostname "$host" --paginate -f query="
 query(\$owner: String!, \$name: String!, \$pr: Int!, \$endCursor: String) {
   repository(owner: \$owner, name: \$name) {
@@ -297,8 +304,10 @@ if [ "$mode" = --check ]; then
 fi
 
 umask 077
+temporary_out=
 if [ -z "$out" ]; then
 	out="$(mktemp -d "${TMPDIR:-/tmp}/pr-feedback.XXXXXXXX")"
+	temporary_out="$out"
 else
 	case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 	while [[ "$out" != / && "$out" = */ ]]; do out="${out%/}"; done
@@ -320,7 +329,13 @@ if [ "$(uname -s)" = Darwin ]; then
 fi
 set -o noclobber
 
-snapshot="$(fetch_snapshot)"
+snapshot="$(fetch_snapshot)" || {
+	fetch_status=$?
+	if [ -n "$temporary_out" ]; then
+		rmdir "$temporary_out" || true
+	fi
+	exit "$fetch_status"
+}
 jq '.pr' <<< "$snapshot" > "$out/pr.json"
 jq '.threads' <<< "$snapshot" > "$out/threads.json"
 jq '.issue_comments' <<< "$snapshot" > "$out/issue-comments.json"

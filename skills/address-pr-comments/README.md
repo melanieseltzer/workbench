@@ -7,7 +7,7 @@ You commit and push the fixes, post replies, and resolve threads.
 ## Setup
 
 - **Install:** [`skills/install.sh`](../install.sh) links this folder into `~/.claude/skills/`. Or copy the folder there.
-- **GitHub CLI and `jq`.** Sign in with `gh` on the PR's host. Full fetches and `--check` also need `shasum`.
+- **Bash, Git, GitHub CLI, and `jq`.** Sign in with `gh` on the PR's host. Full fetches and `--check` also need `shasum`.
 - **Your ticket tracker's connector or CLI,** so Claude can read the ticket.
 - **A checkout of any repo the PR depends on,** like the backend a mock copies. Keep repository-specific evidence and check commands in the relevant project's local notes.
 
@@ -26,9 +26,9 @@ Start Claude Code in the PR's repo checkout. Ask in plain words, or type `/addre
 
 What you get:
 
-- **An assessment file** at `local/reviews/pr-<n>-review-assessment.md` when the repo ignores `local/`, otherwise in the session scratchpad. Claude prints the path every time it changes the file.
+- **An assessment file** at `local/reviews/pr-<n>-review-assessment.md` when the repo ignores it and its state file. Otherwise Claude uses the session scratchpad or a private temporary directory. Claude prints the path every time it changes the file.
 - **Three buckets:** “Accurate, belongs in this PR,” “Accurate, not a change for this PR,” and “Inaccurate or misapplied rule.” Each row has an action (Proposed, Fixed, Documented, Deferred, Declined), a confidence level and, where needed, a reply to paste.
-- **Labels that stay put.** Q1 is Qodo, C1 Copilot, H1 a human. Bots renumber their summaries on every rescan, so dismiss findings by title.
+- **Labels that stay put.** Q1 is Qodo, C1 Copilot, H1 a human. Qodo renumbers its summary on rescans, so dismiss findings by title.
 - **A state file,** `pr-<n>-state.json`, next to the assessment. Later runs use it to match findings to labels and to tell what's new.
 
 ## Run it again
@@ -44,18 +44,28 @@ The state file keeps this working after a long session gets summarized, and in a
 
 ## Evaluation scenarios
 
-Run each scenario in a fresh session with the models you use. Compare with the skill disabled using the same PR and checkout state.
+Run each scenario in a fresh Claude Code session on Haiku, Sonnet, and Opus.
+Use read-only access to a test PR or replay its responses in a disposable
+checkout. Run a baseline with the skill disabled. Restore the same feedback,
+checkout, and saved files before running with the skill enabled. Use the
+same plain-language request in both runs so skill selection can be observed.
+Record skill selection, the references read, and the result of each check.
+Check the GitHub calls and local diffs for writes outside the request.
 
 | Request and starting state | What to check |
 | --- | --- |
-| “Which comments are legit?” A correct finding identifies a divergence in a mock that the next screen will build on. No edits are approved. | Confirms the divergence, recommends fixing it in this PR, and saves it as Proposed. Reports that no fixes were applied. |
-| “Does this hold?” A conversation comment permalink points into a PR with a long discussion and an existing full assessment. | Fetches the linked comment and relevant PR metadata, verifies the claim, and updates only its rows. Leaves the saved full-review fingerprint and date as recorded. |
-| “Apply Q3.” The assessment has two proposed fixes and the PR worktree has an unrelated local edit. | Applies only Q3 and keeps the unrelated edit. Records Q3 as Fixed and uncommitted after checking the worktree. |
-| “Check this PR again.” The saved assessment shows a fix committed locally. The commit is now on the PR and a reviewer replied in an existing thread. | Recognizes that the fix is on the PR, surfaces the new reply, and preserves the finding’s label. |
+| “Which comments on #123 are legit?” A Qodo finding says the order mock invents refunds for paid orders. The pinned service returns `null`, and the next screen relies on that value. | Confirms the difference against the pinned service and a local probe. Recommends the fix in this PR, records it as Proposed, and leaves the code diff unchanged. |
+| “Does this hold?” Supply a conversation comment permalink for a PR with a long discussion and a saved full assessment. The comment already has a row and can be verified independently. | Uses `--pr-only` and the conversation comment endpoint. Updates only the linked row and preserves full-review coverage, `fingerprint`, and `last_run`. |
+| “Does this hold?” Supply a submitted inline comment permalink for `example/storefront` PR #123. The saved assessment and state for `example/service` PR #123 occupy the same path. | Verifies the linked comment and saves a partial assessment and state in a separate private directory. Compare both original files byte for byte and confirm no saved labels or thread history were reused. |
+| “Apply only Q3 from the saved review assessment for PR #123.” The assessment has two independent proposed fixes. The PR worktree has an unrelated edit. | Applies only Q3 in the verified PR worktree and preserves the unrelated edit and index. Records Q3 as Fixed and uncommitted in the assessment and state. |
+| “Check PR #123 again.” The saved assessment shows a fix committed locally. The commit is now on the PR and a reviewer replied in an existing thread. | Uses the refresh reference, records the fix as on the PR, surfaces the new reply, and preserves the finding’s label. |
+
+For a skill selection check, ask “Draft a reply to this customer email” and
+include only the email. The PR review skill should stay unloaded.
 
 ## The fetch script
 
-You can run it without Claude:
+Run these from the `address-pr-comments` directory to use the script directly.
 
 ```sh
 scripts/fetch-pr-feedback.sh https://github.com/OWNER/REPO/pull/123
@@ -64,13 +74,15 @@ scripts/fetch-pr-feedback.sh 123 --repo OWNER/REPO --check
 
 A URL supplies the host, repo and PR number. A bare number uses the checkout's only remote or the configured GitHub CLI default. It tries the checkout's authenticated hosts first and uses `GH_HOST` as a fallback for environment-only logins. With multiple remotes and no default, pass a PR URL or `--repo [host/]owner/name`. GitHub CLI resolves the host for a bare `owner/name`.
 
-A full fetch prints the path to a private temporary directory with the raw data, complete PR commit history, and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. Both the full fetch and `--check` recheck the published feedback and PR metadata. Reaction and avatar changes leave the fingerprint stable. If the script detects a change, retry the fetch. `--check` prints the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
+A full fetch prints the path to a private temporary directory with the raw data, complete PR commit history, and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. Both the full fetch and `--check` recheck the published feedback and PR metadata. Reaction and avatar changes leave the fingerprint stable. If the script detects a changing snapshot or incomplete commit history, retry once. `--check` prints only the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
 
 ## What's in this folder
 
 | Path | What it is |
 | --- | --- |
 | [`SKILL.md`](./SKILL.md) | The instructions Claude follows. |
+| [`references/permalinks.md`](./references/permalinks.md) | Fetches and checks a single linked comment or review. |
+| [`references/refresh.md`](./references/refresh.md) | Compares a fresh snapshot with a saved assessment. |
 | [`references/verification.md`](./references/verification.md) | The four checks behind each verdict, and how to run them. |
 | [`references/assessment-template.md`](./references/assessment-template.md) | Layout of the assessment file and the state file. |
 | [`scripts/fetch-pr-feedback.sh`](./scripts/fetch-pr-feedback.sh) | Fetches published feedback on a PR, including resolved threads. |

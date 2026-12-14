@@ -1,11 +1,11 @@
 ---
 name: address-pr-comments
-description: >
-  Triages, verifies, and addresses bot and human review feedback on the user's
-  pull requests. Use for Qodo or Copilot findings, a PR comment URL, a pasted
-  assessment, a reply draft, requested review fixes, or a follow-up check of
-  the same PR. Fetches feedback, verifies findings, saves an assessment,
-  makes requested fixes locally, and puts findings and draft replies in chat.
+description: >-
+  Verifies GitHub pull request feedback from Qodo, Copilot, and human reviewers,
+  saves assessments, drafts replies, and applies requested fixes locally.
+  Use when triaging PR feedback, checking a review permalink, verifying a
+  pasted PR assessment, drafting a reply to a PR reviewer, applying selected
+  review fixes, or refreshing a saved PR assessment.
 ---
 
 # Address PR comments
@@ -25,54 +25,53 @@ read suggested code before running it.
 
 ### 1. Fetch the feedback
 
-Locate the script relative to this skill. It needs `gh` authenticated on the
-PR's host and `jq`. Full fetches and `--check` also need `shasum`.
-A URL supplies the host, owner, repository, and PR number. A bare number uses
-the checkout's only remote or the configured GitHub CLI default. With multiple
-remotes and no default, use the PR URL or pass `--repo [host/]owner/name`. If
-the request and saved context do not identify that repository, ask me for it.
+Run [fetch-pr-feedback.sh](scripts/fetch-pr-feedback.sh) under Claude Code to
+collect published review feedback. It needs Bash, `jq`, and `gh` authenticated
+on the PR's host. Full fetches and `--check` need `shasum`. Use `git` for
+checkout lookup, verification, and probes.
+If credentials or a tool are missing, state the blocker and verify whatever the
+available evidence supports.
 
-**One feedback permalink.** Get the PR metadata with
-`<skill-dir>/scripts/fetch-pr-feedback.sh <pr-url> --pr-only`. Extract the
-numeric ID from the fragment and fetch that item with
-`gh api --hostname "$host" "$endpoint"` using the linked base repository.
+A PR URL supplies the repository from any checkout. For a bare number, run
+from the PR checkout, where the script uses the only remote or the GitHub CLI
+default. With multiple remotes and no default, use the PR URL or pass
+`--repo [host/]owner/name`. If the request and saved context leave the
+repository ambiguous, ask me for it.
 
-| Fragment | Endpoint |
-| --- | --- |
-| `#discussion_r<ID>` | `repos/$owner/$repo/pulls/comments/$id` |
-| `#issuecomment-<ID>` | `repos/$owner/$repo/issues/comments/$id` |
-| `#pullrequestreview-<ID>` | `repos/$owner/$repo/pulls/$pr/reviews/$id` |
+Choose the fetch that matches the request.
 
-Confirm the returned ID and PR match the permalink. Use `pull_request_url`
-for reviews and inline comments, and `issue_url` for conversation comments.
-Skip pending reviews. For an inline comment, use the REST response's `node_id`
-to check its GraphQL `state` and `outdated` fields. Assess submitted comments.
-Use a review's `commit_id` to locate the reviewed commit. For an outdated
-inline comment, use its `original_commit_id` and `diff_hunk` to establish the
-claim, then check the current head.
+- **One feedback permalink.** Set `pr` to the full permalink. Fetch only PR
+  metadata, then follow the [permalink workflow](references/permalinks.md) to
+  assess the linked item, even when a full assessment already exists.
 
-Read the linked body and any evidence needed for its verdict. For live thread
-status or replies, fetch the thread by its saved GraphQL ID when available
-and confirm it contains the linked comment. Otherwise, when you need a
-snapshot to find the thread, select only the entry in `threads.json` whose
-comment `databaseId` matches the permalink. Keep the assessment focused on
-the linked item.
+  ```sh
+  "${CLAUDE_SKILL_DIR}/scripts/fetch-pr-feedback.sh" "$pr" --pr-only
+  ```
 
-**Whole PR, refresh, or pasted assessment.** Fetch the full snapshot.
+- **Whole PR, refresh, or pasted assessment.** Run a full fetch with `pr` set
+  to the PR number or URL.
 
-```sh
-<skill-dir>/scripts/fetch-pr-feedback.sh <pr-number-or-url>
-```
+  ```sh
+  "${CLAUDE_SKILL_DIR}/scripts/fetch-pr-feedback.sh" "$pr"
+  ```
 
-If the script detects a change during the fetch, retry before assessing or
-updating saved state. Keep the raw files in the private directory printed by
-the script. Read `digest.md` and `summary-findings.txt` for the full review.
-Use raw JSON when quoting exact titles or code. Review bodies and inline
-comments enter the snapshot when submitted. Resolved threads show what already
-landed. Collapsed summaries can contain findings without an inline thread.
-If the PR has a saved assessment or state file, use
-[Refresh a saved assessment](#refresh-a-saved-assessment) to see what needs
-checking. Recheck every row in a pasted assessment against the fresh evidence.
+Use fresh PR metadata for the [branch check before applying fixes](#5-apply-the-fixes-i-request).
+
+If a full fetch reports a changing snapshot or incomplete commit history,
+retry once. If the fetch fails, report the error and preserve saved state.
+On success, leave the raw files in the private output directory printed by the
+script. Read `digest.md` and `summary-findings.txt` for a full assessment,
+including findings in collapsed summaries. Use the raw JSON for exact quotes.
+
+For either fetch, look for the saved assessment and state. Confirm the host,
+owner, repository, and PR number before reusing rows or updating either file.
+If the state lacks the host, corroborate it with the assessment's PR link.
+Use a separate private directory if files for another PR occupy the path.
+
+After a full fetch, use the [refresh workflow](references/refresh.md) if this
+PR has saved files. Recheck every row in a pasted assessment against the fresh
+evidence. Verify fix status against commits or the working tree, including
+for resolved threads.
 
 Read the PR body and relevant commits for its purpose and stated limits.
 Before probing, confirm the checkout belongs to the PR's base or head
@@ -96,16 +95,16 @@ Read the repo's agent instructions, contributing and conventions docs, and
 test commands. Check the scope of any rule a reviewer cites. Use the
 project's local notes for dependency checkouts, ticket access, and checks.
 
-Use the four checks in [verification.md](references/verification.md):
+Use the checks that bear on the verdict.
 
-- **Code.** Probe the behavior in a disposable worktree when possible. Trace
-  the failure to an input the product can produce and report its reach.
-- **Dependencies.** Read the other repo at the pinned commit, including any
-  cited test and what the backend actually accepts.
-- **Ticket.** Check whether the ticket already accepts the limit or places
-  the work in a follow-up.
-- **Rules and precedent.** Read the cited rule at its source and open any
-  cited precedent thread.
+- [Probe the code](references/verification.md#1-the-code-by-running-it) with
+  an input the product can produce. Report its reach.
+- [Check dependencies](references/verification.md#2-the-other-repo-at-the-pinned-commit)
+  at the pinned commit, including what the backend accepts.
+- [Check the ticket](references/verification.md#3-the-tickets-accepted-decisions)
+  for accepted limits and follow-ups.
+- [Check the rule and precedent](references/verification.md#4-the-rules-scope-and-repo-precedent)
+  at their sources.
 
 Say what each check established and give a confidence level per verdict.
 Flag any missing evidence that could change the verdict. Record the PR
@@ -162,19 +161,23 @@ updated assessment and state.
 
 ### 6. Save the assessment and state
 
-Use [assessment-template.md](references/assessment-template.md). Save the
-assessment at `local/reviews/pr-<n>-review-assessment.md` when the repo ignores
-`local/`, otherwise in the session scratchpad. When a row changes, save the
-assessment before updating the state file beside it. Preserve existing labels
+Use the [assessment layout and state schema](references/assessment-template.md).
+Save `pr-<n>-review-assessment.md` and `pr-<n>-state.json` in `local/reviews/`
+when `git check-ignore` confirms both files are ignored. Otherwise use the
+session scratchpad or a private temporary directory. Preserve existing labels
 and known thread history. Order rows by GitHub thread position (file, then
-line), with summary-only findings last. Print the absolute assessment path
-whenever you update it.
+line), with summary-only findings last.
 
 For a single permalink, update only its rows. Mark the assessment as partial
-until the whole PR has been assessed. Save the PR identity and verified row
+if the whole PR has yet to be assessed. Save the PR identity and verified row
 details in state. Keep the existing top-level `fingerprint`,
 `last_run`, `feedback`, `pr_ticket`, and `local_checkout` as recorded so the
 next full review can see changes outside those rows.
+
+Check that each updated row has a source link, a verdict with confidence, and
+an action backed by the evidence or applied diff. Save the assessment first,
+then its state file. Verify that the saved files agree on labels and actions.
+Correct any discrepancies and recheck before reporting the absolute path.
 
 ### 7. Report findings and draft replies in chat
 
@@ -208,81 +211,3 @@ rewordings, and for any thread I ask about.
 
 If I ask why a fix is or is not worth doing, explain what it costs and what
 it buys today.
-
-## Refresh a saved assessment
-
-Look for both saved files in `local/reviews/` or the scratchpad. Match the host,
-owner, repo, and PR number. If the host is missing, corroborate the target with
-the assessment's PR link. If the saved files belong to a different PR with the
-same number, use a private scratch directory. Start with a full assessment when
-there is no matching full-review fingerprint. Reuse any matching labels and
-thread history from single-comment checks.
-
-If the assessment is missing, empty, or unreadable, rebuild it from fresh
-evidence even when the fingerprint matches. Reuse labels and thread history
-from matching state. Report the rebuild and its path. If the assessment cannot
-be saved, report the blocker and keep the previous state.
-
-1. **Compare the PR snapshot and checkout.** Compare the new fingerprint with
-   the last successful assessment. Verify the PR worktree as in
-   [Apply the fixes I request](#5-apply-the-fixes-i-request) before checking
-   local fix status. In that worktree, read the current branch,
-   `git rev-parse --verify HEAD`, and
-   `git status --porcelain=v1 --untracked-files=normal`. If the PR worktree is
-   unavailable, check GitHub's fix status and report that local status still
-   needs verification.
-
-   Recheck fix status if the saved snapshot is missing, the local branch or
-   HEAD changed, either snapshot has local edits, or GitHub's PR head changed
-   since fix status was last checked. Recheck when that last checked PR head
-   is unknown. Compare the relevant patches in the worktree, local commits,
-   and GitHub's PR head to tell what is uncommitted, committed locally, or
-   pushed. Check the pushed commit even when the reviewed files stayed the
-   same after a rewrite.
-2. **Recheck supporting evidence.** Re-resolve the ticket using fresh
-   `pr.json` and the
-   [ticket lookup rules](references/verification.md#3-the-tickets-accepted-decisions).
-   Compare its association with `pr_ticket` and the PR title and body hashes
-   with `feedback.pr`. If any changed or was missing, recheck verdicts that
-   depend on PR scope, including rows without a ticket citation. Compare
-   revisions for the ticket and other sources, fetching each source once.
-   Reverify affected verdicts when a revision changed or was missing. Say
-   which verdicts need verification if a source is unavailable.
-
-   If the current PR head differs from a row's `verified_at`, compare its
-   `repo_paths` between those commits, fetching the commits from the verified
-   head repository if needed. Reverify when a path changed, including
-   additions and deletions, or when the path list or comparison is
-   unavailable. Reverify any row missing `verified_at`. Check diff-dependent
-   verdicts again when the base ref, recorded base commit (`baseRefOid`), or
-   live base tip (`liveBaseRefOid`) changed or the saved live base tip was
-   missing.
-3. **Compare the feedback.** Check thread IDs and statuses and the ID and body
-   revision of each thread comment, conversation comment, and review body.
-   Reassess additions, edits, and removals. If revisions are missing, recheck
-   the current feedback and preserve matching labels.
-
-   - Put a reviewer's reply after mine first in the report and draft a
-     response. Check my newly posted replies against their drafts and the
-     code now on the branch.
-   - Match inline findings by thread ID, and split rows by claim within the
-     thread. Match summary-only findings by bot, source, and title. Ignore
-     renumbering alone. Give new findings new labels and verify them.
-   - Update rows for resolved or reopened threads. Record `reopened: true`
-     before replacing a previously resolved status and flag the thread in
-     chat.
-4. **Save and report the changes.** Update What changed and the assessment
-   summary for fix status changes. Save the checkout snapshot, including the
-   PR head used to check fix status, after that check succeeds. Update evidence
-   revisions, `verified_at`, and `repo_paths` for rechecked verdicts. Save
-   `pr_ticket` and the title and body hashes after resolving
-   the association and rechecking affected verdicts. Advance `fingerprint`
-   and `last_run` once the fetched feedback has been assessed.
-
-   Start the report with "Since <last_run>:" and cover new replies and rows,
-   changed verdicts and fix status, threads resolved or reopened, and decisions
-   I need to make. Include the assessment path. Give bucket counts if they
-   changed. Say "Nothing new on #<n> since <last_run>" and give the assessment
-   path only when there is a readable assessment for this PR, the fingerprint
-   and supporting evidence match, no verdict or local fix status needs
-   rechecking, and there is no further work in my request.

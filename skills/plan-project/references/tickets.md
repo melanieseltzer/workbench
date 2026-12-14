@@ -48,6 +48,17 @@ Include only stages the project needs. Within them, let independent work start
 as soon as its own dependencies are ready. When one tracker holds milestones
 from several teams, name the owner where that helps readers.
 
+### Example
+
+**Input.** Staff need to search for an order by reference. The API team has
+shared a draft that covers a match and an empty result. The test endpoint is
+still pending.
+
+**Plan.** Build and preview the lookup with fixtures for both draft responses.
+In parallel, the API team confirms the response format and makes the test
+endpoint available. Verify a known reference and a missing reference against
+that endpoint before enabling live lookup for staff.
+
 ## Build items
 
 Use the project’s template when it has one. Give each item a clear title,

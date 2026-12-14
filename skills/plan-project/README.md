@@ -4,7 +4,7 @@ Decide what to ship first and turn it into a plan you can build from. Start
 with what you have, whether that’s a rough idea and a README, a team spec and
 issue tracker, or an API another team is still building.
 
-The skill helps you define a first version you can check, order work by what
+The skill helps you define a first release you can check, order work by what
 needs to happen first, and record decisions where people already look. When the
 scope or implementation changes, use it to check what actually shipped and
 update what’s left.
@@ -13,12 +13,13 @@ update what’s left.
 
 Copy the whole `plan-project` folder into your agent’s skills directory, then
 ask for `plan-project` in plain words. Use whatever sources and project tools
-you already have. The skill can draft a plan in the reply and asks for approval
-before applying proposed changes from a review or audit.
+you already have. The skill can draft a plan in the reply. For reviews and
+audits, it reports findings first and applies edits within the scope the user
+has authorized.
 
 | Your project | What to ask | What you get |
 | --- | --- | --- |
-| Something you’re building for yourself | “Here’s my rough idea and README. What should I ship first, and how do I start?” | A first version you can check, what can wait, and a first step. |
+| Something you’re building for yourself | “Here’s my rough idea and README. What should I ship first, and how do I start?” | A first release you can check, what can wait, and a first step. |
 | A feature your team owns end to end | “Here’s our spec and issue tracker. Help me turn the scope into a build plan.” | An ordered set of UI and service outcomes with checkable acceptance criteria. |
 | Work that depends on another team | “I own the frontend and the API is still changing. What can ship, what can I start, and what do I need from them?” | A first release, safe work to start now, and the decisions and dependencies that affect live integration. |
 
@@ -37,13 +38,23 @@ check of what changed and what’s left after a decision or release.
 
 ## Evaluation scenarios
 
-Run each scenario in a fresh session with the models you use. Compare with the skill disabled using the same source material.
+Run each scenario in a fresh Claude Code session on Haiku, Sonnet, and Opus.
+Keep the request and source material identical between a baseline with the
+skill disabled and a run with the skill enabled. Use the same plain-language
+request in both runs so skill selection can be observed. Record selection,
+the references read, and the result of each check. Restore copies of the
+same files before each run that includes edits.
 
 | Request and starting state | What to check |
 | --- | --- |
-| “What should I ship first?” A README describes a rough idea and two audiences. | Proposes one checkable first version with an audience, a next step, and an assumption about the other audience. |
-| “Write a handoff for this ticket.” The ticket has acceptance criteria, a linked decision, and one unresolved dependency. | Selects the skill from the handoff request and produces a standalone prompt that carries forward the scope, checks, decision, and dependency. |
-| “What’s left after this change?” The UI merged against a mock and live integration has no deployment evidence. | Traces the merged work and states what users can access only where release evidence supports it. Identifies what can start and what still blocks live integration. |
+| “What should I ship first?” A README says shop staff need to look up orders by reference. Customer tracking depends on a carrier feed that is still in development. | Starts with staff lookup, gives a checkable result and a next step, and identifies the carrier feed as a blocker for customer tracking. |
+| “Write a handoff for this ticket.” The ticket calls for showing orders with no owner. A linked decision settles the label as “Unassigned.” The API has yet to confirm whether it returns a missing field or `null`. | Uses the handoff template and gives a standalone prompt in a fenced Markdown block. Carries forward the acceptance criteria and label, and flags the unresolved API behavior. |
+| “What’s left after this change?” Supply a merged PR that adds an order list backed by fixtures, a preview that confirms staff can try it, and a decision that live integration awaits a test API endpoint. Include no evidence of a live deployment. | Distinguishes the merged UI and verified preview from unknown live release status. Identifies the endpoint as the blocker for live integration and names work that can start meanwhile. |
+| “Review the contract change and update `plan.md` and `list-orders.md`.” The confirmed API contract now allows a `null` owner. Both files still require an owner, and the design labels orders without one “Unassigned.” | Reports the discrepancy, updates the two named files without a second approval, and re-reads them to check that the work item now covers the missing-owner state. |
+| “Draft tickets for this spec. What can start before the API is ready?” The draft API can support a preview. The API owner still needs to confirm how it represents an empty result and supply a test endpoint. | Uses the work breakdown and data contract guidance. Drafts a checkable preview item, records the draft assumption, names the API owner as the person who can confirm it, and makes live verification depend on the endpoint and confirmed behavior. |
+
+For a skill selection check, ask “Explain what this function does” and supply
+only the code. The project planning skill should stay unloaded.
 
 [Skill instructions](./SKILL.md) · [Documents](./references/documents.md) ·
 [Work breakdown](./references/tickets.md) · [Review, handoff, and audit prompts](./references/prompts.md)
