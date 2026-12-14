@@ -1,11 +1,10 @@
 ---
 name: address-pr-comments
 description: >-
-  Verifies GitHub pull request feedback from Qodo, Copilot, and human reviewers,
-  saves assessments, drafts replies, and applies requested fixes locally.
-  Use when triaging PR feedback, checking a review permalink, verifying a
-  pasted PR assessment, drafting a reply to a PR reviewer, applying selected
-  review fixes, or refreshing a saved PR assessment.
+  Verifies GitHub pull request feedback from Qodo, Copilot, and human reviewers.
+  Use to triage a PR, check a comment or review permalink, verify a pasted
+  assessment, refresh a saved assessment, draft a reply for the author to post,
+  or apply selected review fixes locally.
 ---
 
 # Address PR comments
@@ -40,7 +39,7 @@ repository ambiguous, ask me for it.
 
 Choose the fetch that matches the request.
 
-- **One feedback permalink.** Set `pr` to the full permalink. Fetch only PR
+- **One feedback permalink.** Set `pr` to the full permalink. Start with PR
   metadata, then follow the [permalink workflow](references/permalinks.md) to
   assess the linked item, even when a full assessment already exists.
 
@@ -170,9 +169,9 @@ line), with summary-only findings last.
 
 For a single permalink, update only its rows. Mark the assessment as partial
 if the whole PR has yet to be assessed. Save the PR identity and verified row
-details in state. Keep the existing top-level `fingerprint`,
-`last_run`, `feedback`, `pr_ticket`, and `local_checkout` as recorded so the
-next full review can see changes outside those rows.
+details in state. Leave the top-level `fingerprint`, `last_run`, `feedback`,
+`pr_ticket`, and `local_checkout` as found, including fields that are absent,
+so the next full review can see changes outside those rows.
 
 Check that each updated row has a source link, a verdict with confidence, and
 an action backed by the evidence or applied diff. Save the assessment first,

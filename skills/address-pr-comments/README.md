@@ -45,20 +45,21 @@ The state file keeps this working after a long session gets summarized, and in a
 ## Evaluation scenarios
 
 Run each scenario in a fresh Claude Code session on Haiku, Sonnet, and Opus.
-Use read-only access to a test PR or replay its responses in a disposable
-checkout. Run a baseline with the skill disabled. Restore the same feedback,
-checkout, and saved files before running with the skill enabled. Use the
-same plain-language request in both runs so skill selection can be observed.
-Record skill selection, the references read, and the result of each check.
-Check the GitHub calls and local diffs for writes outside the request.
+Prepare the starting state in a disposable checkout. Use read-only access to
+a test PR or replay its responses. In `/skills`, set only `address-pr-comments`
+to `off` for the baseline and `on` for the comparison. Restore the same
+feedback, checkout, and saved files before each run. Use the same plain-language
+request in both runs. Record skill selection and references read separately
+from the result of each check. Check the GitHub calls and local diffs for writes
+outside the request.
 
 | Request and starting state | What to check |
 | --- | --- |
 | “Which comments on #123 are legit?” A Qodo finding says the order mock invents refunds for paid orders. The pinned service returns `null`, and the next screen relies on that value. | Confirms the difference against the pinned service and a local probe. Recommends the fix in this PR, records it as Proposed, and leaves the code diff unchanged. |
-| “Does this hold?” Supply a conversation comment permalink for a PR with a long discussion and a saved full assessment. The comment already has a row and can be verified independently. | Uses `--pr-only` and the conversation comment endpoint. Updates only the linked row and preserves full-review coverage, `fingerprint`, and `last_run`. |
+| “Does this hold?” Supply a conversation comment permalink for a PR with a long discussion and a saved full assessment. The comment already has a row and can be verified independently. | Uses `--pr-only` and the conversation comment endpoint. Updates only the linked row and preserves full-review coverage and all saved top-level snapshot fields. |
 | “Does this hold?” Supply a submitted inline comment permalink for `example/storefront` PR #123. The saved assessment and state for `example/service` PR #123 occupy the same path. | Verifies the linked comment and saves a partial assessment and state in a separate private directory. Compare both original files byte for byte and confirm no saved labels or thread history were reused. |
-| “Apply only Q3 from the saved review assessment for PR #123.” The assessment has two independent proposed fixes. The PR worktree has an unrelated edit. | Applies only Q3 in the verified PR worktree and preserves the unrelated edit and index. Records Q3 as Fixed and uncommitted in the assessment and state. |
-| “Check PR #123 again.” The saved assessment shows a fix committed locally. The commit is now on the PR and a reviewer replied in an existing thread. | Uses the refresh reference, records the fix as on the PR, surfaces the new reply, and preserves the finding’s label. |
+| “Apply only Q3 from the saved review assessment for PR #123.” The assessment has two independent proposed fixes. Seed unrelated staged and unstaged edits in separate files in the PR worktree. | Applies only Q3 in the verified PR worktree. Compare the staged diff and unrelated unstaged diff before and after. Records Q3 as Fixed and uncommitted in the assessment and state. |
+| “Check PR #123 again.” The saved assessment shows a fix committed locally. The commit is now on the PR, the local checkout is still clean at the same commit, and a reviewer replied in an existing thread. | Uses the refresh reference, records the fix as on the PR, surfaces the new reply, and preserves the finding’s label. |
 
 For a skill selection check, ask “Draft a reply to this customer email” and
 include only the email. The PR review skill should stay unloaded.

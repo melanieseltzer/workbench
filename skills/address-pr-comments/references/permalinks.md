@@ -23,5 +23,5 @@ Read the linked body and any evidence needed for its verdict. For live thread
 status or replies, fetch the thread by its saved GraphQL ID when available
 and confirm it contains the linked comment. Otherwise, when you need a
 snapshot to find the thread, select only the entry in `threads.json` whose
-comment `databaseId` matches the permalink. Keep the assessment focused on
-the linked item.
+comments include a `databaseId` that matches the permalink. A link may point
+to a reply. Keep the assessment focused on the linked item.

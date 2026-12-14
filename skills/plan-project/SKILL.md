@@ -1,11 +1,10 @@
 ---
 name: plan-project
 description: >-
-  Defines a checkable first release and orders the work by dependency. Use
-  when turning an idea or spec into a build plan, deciding what can ship or
-  start now, breaking a plan into project tickets, reviewing a project plan,
-  drafting a work-item handoff, or updating a plan after a decision, code
-  change, or release.
+  Defines a checkable first release, orders work by dependency, and reviews
+  or updates project plans. Use when turning an idea or spec into a build plan,
+  deciding what can ship or start now, drafting project tickets or work-item
+  handoffs, or checking a plan against a changed decision, code, or release.
 ---
 
 # Plan a project
@@ -75,7 +74,7 @@ Start with these outputs for the common cases.
   to draft a standalone prompt with the scope, checks, settled decisions, and
   dependencies.
 
-For a fresh-session prompt, use the template for
+When asked to draft a prompt for another session, use the template for
 [reviewing a plan](references/prompts.md#review-a-plan-or-work-item) or
 [reconciling after a change](references/prompts.md#audit-after-a-change).
 When approved changes span several shared sources, follow

@@ -54,10 +54,11 @@ from several teams, name the owner where that helps readers.
 shared a draft that covers a match and an empty result. The test endpoint is
 still pending.
 
-**Plan.** Build and preview the lookup with fixtures for both draft responses.
+**Plan.** Build and preview the lookup with fixtures. Staff can enter a known
+reference to see its order and an unknown reference to see the empty state.
 In parallel, the API team confirms the response format and makes the test
-endpoint available. Verify a known reference and a missing reference against
-that endpoint before enabling live lookup for staff.
+endpoint available. Repeat both checks against that endpoint before enabling
+live lookup for staff.
 
 ## Build items
 

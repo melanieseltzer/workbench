@@ -39,19 +39,19 @@ check of what changed and what’s left after a decision or release.
 ## Evaluation scenarios
 
 Run each scenario in a fresh Claude Code session on Haiku, Sonnet, and Opus.
-Keep the request and source material identical between a baseline with the
-skill disabled and a run with the skill enabled. Use the same plain-language
-request in both runs so skill selection can be observed. Record selection,
-the references read, and the result of each check. Restore copies of the
-same files before each run that includes edits.
+In `/skills`, set only `plan-project` to `off` for the baseline and `on` for
+the comparison. Use the same plain-language request and source material in
+both runs. Record skill selection and references read separately from the
+result of each check. Restore copies of the same files before each run that
+includes edits.
 
 | Request and starting state | What to check |
 | --- | --- |
 | “What should I ship first?” A README says shop staff need to look up orders by reference. Customer tracking depends on a carrier feed that is still in development. | Starts with staff lookup, gives a checkable result and a next step, and identifies the carrier feed as a blocker for customer tracking. |
-| “Write a handoff for this ticket.” The ticket calls for showing orders with no owner. A linked decision settles the label as “Unassigned.” The API has yet to confirm whether it returns a missing field or `null`. | Uses the handoff template and gives a standalone prompt in a fenced Markdown block. Carries forward the acceptance criteria and label, and flags the unresolved API behavior. |
+| “Write a handoff for this ticket.” The ticket requires the order list to show assigned and unassigned orders. A linked decision settles the label as “Unassigned.” The API has yet to confirm whether the owner field is absent or `null`. | Uses the handoff template and gives a standalone prompt in a fenced Markdown block. Carries forward both order states and the agreed label, and flags the unresolved API behavior. |
 | “What’s left after this change?” Supply a merged PR that adds an order list backed by fixtures, a preview that confirms staff can try it, and a decision that live integration awaits a test API endpoint. Include no evidence of a live deployment. | Distinguishes the merged UI and verified preview from unknown live release status. Identifies the endpoint as the blocker for live integration and names work that can start meanwhile. |
 | “Review the contract change and update `plan.md` and `list-orders.md`.” The confirmed API contract now allows a `null` owner. Both files still require an owner, and the design labels orders without one “Unassigned.” | Reports the discrepancy, updates the two named files without a second approval, and re-reads them to check that the work item now covers the missing-owner state. |
-| “Draft tickets for this spec. What can start before the API is ready?” The draft API can support a preview. The API owner still needs to confirm how it represents an empty result and supply a test endpoint. | Uses the work breakdown and data contract guidance. Drafts a checkable preview item, records the draft assumption, names the API owner as the person who can confirm it, and makes live verification depend on the endpoint and confirmed behavior. |
+| “Draft tickets for this spec. What can start before the API is ready?” Staff need to look up orders by reference. The draft API says an unknown reference returns an empty list. The API owner still needs to confirm that response and supply a test endpoint. | Uses the work breakdown and data contract guidance. Drafts a preview item with checks for a match and an empty result, records the draft assumption, and makes live verification depend on confirmation and the test endpoint. Returns drafts in chat. |
 
 For a skill selection check, ask “Explain what this function does” and supply
 only the code. The project planning skill should stay unloaded.

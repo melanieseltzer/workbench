@@ -17,19 +17,17 @@ and what evidence is still missing.
 For a runtime finding, write a test that asserts the expected behavior for an
 input the product can produce. Run it in a disposable worktree at the reviewed
 revision. If the behavior depends on local changes, copy only the relevant
-changes. Use a new test filename. A Vitest probe for refunded orders appearing
-in a paid-orders list could look like this.
+changes. Use a new test filename. For example, if the pinned service returns
+`null` for a paid order's refund, probe the same input through the repo's mock
+query. This Vitest example uses a project test helper to run that query.
 
 ```ts
 import { expect, test } from "vitest";
-import { listPaidOrders } from "./orders";
+import { queryMockOrder } from "./test-helpers";
 
-test("excludes refunded orders from the paid-orders list", () => {
-	const orders = [
-		{ id: "paid-order", status: "paid" },
-		{ id: "refunded-order", status: "refunded" },
-	] as const;
-	expect(listPaidOrders(orders).map((order) => order.id)).toEqual(["paid-order"]);
+test("returns a null refund for a paid order", async () => {
+	const order = await queryMockOrder({ id: "paid-order", status: "paid" });
+	expect(order.refund).toBeNull();
 });
 ```
 
