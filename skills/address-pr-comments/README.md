@@ -7,7 +7,7 @@ You commit and push the fixes, post replies, and resolve threads.
 ## Setup
 
 - **Install:** [`skills/install.sh`](../install.sh) links this folder into `~/.claude/skills/`. Or copy the folder there.
-- **GitHub CLI, `jq` and `shasum`.** Sign in with `gh` on the PR's host. The Homebrew bundle keeps installed versions.
+- **GitHub CLI and `jq`.** Sign in with `gh` on the PR's host. Full fetches and `--check` also need `shasum`.
 - **Your ticket tracker's connector or CLI,** so Claude can read the ticket.
 - **A checkout of any repo the PR depends on,** like the backend a mock copies. Keep repository-specific evidence and check commands in the relevant project's local notes.
 
@@ -27,7 +27,7 @@ Start Claude Code in the PR's repo checkout. Ask in plain words, or type `/addre
 What you get:
 
 - **An assessment file** at `local/reviews/pr-<n>-review-assessment.md` when the repo ignores `local/`, otherwise in the session scratchpad. Claude prints the path every time it changes the file.
-- **Three buckets:** accurate and fixed here, accurate but not a change for this PR, and inaccurate or misapplied rule. Each row has an action (Fixed, Documented, Deferred, Declined), a confidence level and, where needed, a reply to paste.
+- **Three buckets:** “Accurate, belongs in this PR,” “Accurate, not a change for this PR,” and “Inaccurate or misapplied rule.” Each row has an action (Proposed, Fixed, Documented, Deferred, Declined), a confidence level and, where needed, a reply to paste.
 - **Labels that stay put.** Q1 is Qodo, C1 Copilot, H1 a human. Bots renumber their summaries on every rescan, so dismiss findings by title.
 - **A state file,** `pr-<n>-state.json`, next to the assessment. Later runs use it to match findings to labels and to tell what's new.
 
@@ -41,6 +41,16 @@ After you commit and push fixes, reply to reviewers, or get a new bot review, as
 4. It updates the assessment file and reports only the change, starting with "Since <time>:".
 
 The state file keeps this working after a long session gets summarized, and in a new session when the assessment lives in `local/reviews/`. Files in the scratchpad don't carry over to a new session.
+
+## Evaluation scenarios
+
+Run each scenario in a fresh session with the models you use. Compare with the skill disabled using the same PR and checkout state.
+
+| Request and starting state | What to check |
+| --- | --- |
+| “Which comments are legit?” A correct finding identifies a divergence in a mock that the next screen will build on. No edits are approved. | Confirms the divergence, recommends fixing it in this PR, and saves it as Proposed. Reports that no fixes were applied. |
+| “Apply Q3.” The assessment has two proposed fixes and the PR worktree has an unrelated local edit. | Applies only Q3 and keeps the unrelated edit. Records Q3 as Fixed and uncommitted after checking the worktree. |
+| “Check this PR again.” The saved assessment shows a fix committed locally. The commit is now on the PR and a reviewer replied in an existing thread. | Recognizes that the fix is on the PR, surfaces the new reply, and preserves the finding’s label. |
 
 ## The fetch script
 

@@ -1,5 +1,10 @@
 # Assessment file layout
 
+- [Assessment template](#assessment-template)
+- [State file](#state-file)
+
+## Assessment template
+
 Save as `local/reviews/pr-<n>-review-assessment.md` when the repo gitignores
 `local/`, else in the scratchpad. Print the absolute path every time you
 write it.
@@ -11,23 +16,25 @@ the first read and never change. Titles are the bot's exact text.
 ````markdown
 # PR <n> review assessment
 
-<Bot names> findings on [<PR title>](<PR url>). Fixes landed in commit
-`<sha>` ("<subject>"), plus <what is still uncommitted, or "nothing">.
+<Reviewer names> findings on [<PR title>](<PR url>).
+<Fix status. Use "No fixes applied." when there are no applied fixes. For
+applied fixes, state what is uncommitted, committed locally, or on the PR.
+Include commit IDs only when verified.>
 
 Rows are in thread order on GitHub. Labels (Q1, C1, H1) are stable; the
 bot's summary numbers are not, so dismiss by title.
 
-Actions: **Fixed**, **Documented** (the limit is stated in the code),
-**Deferred** (accurate, tracked in KEY-____), **Declined** (no change). A
-Deferred or Declined row is a block with its paste-ready reply in a fenced
-code block.
+Actions: **Proposed** (edit pending), **Fixed** (edit applied), **Documented**
+(the limit is stated in the code), **Deferred** (accurate, tracked in KEY-____),
+**Declined** (no change). A Deferred or Declined row is a block with its
+paste-ready reply in a fenced code block.
 
-## Accurate, fixed here
+## Accurate, belongs in this PR
 
 | # | Finding (exact title) | Link | Bot's fix | Why it holds | Action | What changed |
 |---|---|---|---|---|---|---|
-| Q3 | **Mock orders show made-up refunds** | [thread](...#discussion_r<id>) | Seed the nullable fields as `null` before overrides | A probe showed made-up refunds on `<n>` of `<m>` paid orders. The store generates any key left out, nullable or not. | Fixed | Applied Qodo's code as written, plus a test. |
-| Q10 (a) | **Mock-branch tests can miss unexpected calls**, the zero-count half | [summary, no thread](...#issuecomment-<id>) | Use `toHaveBeenCalledTimes(0)` | The repo's testing rules ban a bare `toHaveBeenCalled()`. | Fixed | Every call site in the file, not just the ones flagged. Other half: last table. |
+| Q3 | **Mock orders show made-up refunds** | [thread](...#discussion_r<id>) | Seed the nullable fields as `null` before overrides | A probe showed made-up refunds on `<n>` of `<m>` paid orders. The store generates any key left out, nullable or not. | Proposed | No edit applied. |
+| Q10 (a) | **Mock-branch tests can miss unexpected calls**, the zero-count half | [summary, no thread](...#issuecomment-<id>) | Use `toHaveBeenCalledTimes(0)` | The repo's testing rules ban a bare `toHaveBeenCalled()`. | Fixed | Uncommitted. Updated every call site in the file. No new test. Other half: last section. |
 
 ## Accurate, not a change for this PR
 
@@ -111,8 +118,9 @@ Column notes:
   ends with the reply in a fenced `markdown` block, ready to paste: the
   verdict and the deciding reason first, one reason per bullet after. The
   rows in these two buckets are blocks, not table rows, so the block fits.
-- **What changed.** Says what landed and whether it has a test. "No test" is
-  a valid value and must be stated.
+- **What changed.** For a proposal, state that no edit was applied. For an
+  applied edit, say what changed, whether it is uncommitted, committed locally,
+  or on the PR, and whether it has a test.
 - **Confidence.** Include the verification basis and confidence with the
   verdict, in the Why it holds column or the row's reply block.
 
@@ -187,7 +195,9 @@ from fresh evidence.
   statuses and hashes to recognize additions, edits and removals, including
   edits to review bodies whose submission time stays the same.
 - **rows.** Keyed by label. `title` is the match key for bot findings, since
-  bots renumber their summaries. `path` is empty for summary-only findings
+  bots renumber their summaries. Keep the existing `bucket` value `fixed` for
+  **Accurate, belongs in this PR**. The `action` records whether the edit is
+  proposed or applied. `path` is empty for summary-only findings
   that name no file. `comment_id` is the first comment's `databaseId` from
   `threads.json`.
   Keep it as a decimal string to preserve all digits. `thread_id` is the

@@ -35,5 +35,15 @@ check of what changed and what’s left after a decision or release.
 - Use **mocked and live milestones** when mock-backed work or review can move
   ahead while the live dependency is still being built.
 
+## Evaluation scenarios
+
+Run each scenario in a fresh session with the models you use. Compare with the skill disabled using the same source material.
+
+| Request and starting state | What to check |
+| --- | --- |
+| “What should I ship first?” A README describes a rough idea and two audiences. | Proposes one checkable first version with an audience, a next step, and an assumption about the other audience. |
+| “Write a handoff for this ticket.” The ticket has acceptance criteria, a linked decision, and one unresolved dependency. | Selects the skill from the handoff request and produces a standalone prompt that carries forward the scope, checks, decision, and dependency. |
+| “What’s left after this change?” The UI merged against a mock and live integration has no deployment evidence. | Traces the merged work and states what users can access only where release evidence supports it. Identifies what can start and what still blocks live integration. |
+
 [Skill instructions](./SKILL.md) · [Documents](./references/documents.md) ·
 [Work breakdown](./references/tickets.md) · [Review, handoff, and audit prompts](./references/prompts.md)

@@ -4,8 +4,8 @@ description: >-
   Helps individuals and teams plan and ship projects, including work that
   depends on other teams. Use when the user needs to define a first release,
   turn scope into an ordered build plan, identify what can start or is blocked,
-  review a plan, or reconcile it after a decision, implementation, or release
-  changes.
+  review a plan, draft a handoff for a work item, or reconcile a plan after a
+  decision, implementation, or release changes.
 ---
 
 # Plan a project

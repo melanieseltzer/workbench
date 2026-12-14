@@ -1,5 +1,12 @@
 # Verifying a finding
 
+- [The code, by running it](#1-the-code-by-running-it)
+- [The other repo, at the pinned commit](#2-the-other-repo-at-the-pinned-commit)
+- [The ticket's accepted decisions](#3-the-tickets-accepted-decisions)
+- [The rule's scope and repo precedent](#4-the-rules-scope-and-repo-precedent)
+- [Reach](#reach)
+- [Precision that gets sent back](#precision-that-gets-sent-back)
+
 A bot reads the diff and sometimes one other repo. It does not read the
 ticket, the PR body, repo precedent, or the scope of the rule it quotes. Each
 check below closes one of those gaps. Record which checks a row passed; the
@@ -123,8 +130,9 @@ change the bucket. Reach decides Fixed versus Deferred more often than
 correctness does.
 
 One exception: when the PR is a mock or a contract that later work builds on,
-a divergence nobody hits today still misleads the next page. Fix those even
-at low reach, and say that is why.
+a divergence nobody hits today still misleads the next page. Recommend fixing
+it in this PR even at low reach and explain which later work relies on it.
+Apply the fix only when requested.
 
 ## Precision that gets sent back
 

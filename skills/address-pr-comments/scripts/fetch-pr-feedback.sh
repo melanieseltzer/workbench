@@ -18,7 +18,7 @@
 #   fingerprint.json    fingerprint of PR context and published feedback
 #
 # With a bare number, use the checkout's only remote or a configured gh default.
-# Needs gh (authenticated), jq and shasum.
+# Needs gh (authenticated) and jq. Full fetches and --check also need shasum.
 set -euo pipefail
 
 die() { printf '%s\n' "$*" >&2; exit 2; }
@@ -58,6 +58,10 @@ elif ! [[ "$pr" =~ ^[1-9][0-9]*$ ]]; then
 fi
 
 command -v gh >/dev/null || die 'Install GitHub CLI to fetch PR feedback.'
+command -v jq >/dev/null || die 'Install jq to fetch PR feedback.'
+if [ "$mode" != --pr-only ]; then
+	command -v shasum >/dev/null || die 'Install shasum to fingerprint PR feedback.'
+fi
 
 if [ -z "$repo" ]; then
 	if [ -n "$url_repo" ]; then

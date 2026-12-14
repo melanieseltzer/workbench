@@ -1,7 +1,7 @@
 ---
 name: address-pr-comments
 description: >
-  Triage, verify, and address bot and human review feedback on one of my
+  Triages, verifies, and addresses bot and human review feedback on the user's
   pull requests. Use for Qodo or Copilot findings, a PR comment URL, a pasted
   assessment, a reply draft, requested review fixes, or a follow-up check of
   the same PR. Fetches feedback, verifies findings, saves an assessment,
@@ -29,7 +29,8 @@ read suggested code before running it.
 <skill-dir>/scripts/fetch-pr-feedback.sh <pr-number-or-url>
 ```
 
-Locate the script relative to this skill. It needs GitHub CLI.
+Locate the script relative to this skill. It needs `gh` authenticated on the
+PR's host and `jq`. Full fetches and `--check` also need `shasum`.
 A URL supplies the host, owner, repository, and PR number. A bare number uses
 the checkout's only remote or the configured GitHub CLI default. With multiple
 remotes and no default, use the PR URL or pass `--repo [host/]owner/name`. If
@@ -111,14 +112,16 @@ paths the reviewer did not name.
 
 | Bucket | Meaning |
 |---|---|
-| **Accurate, fixed here** | The finding holds and the fix belongs in this PR. Say whether the edit is applied or proposed. |
+| **Accurate, belongs in this PR** | The finding holds and the fix belongs in this PR. |
 | **Accurate, not a change for this PR** | The finding holds. Say whether the change belongs in a follow-up or should be declined. |
 | **Inaccurate or misapplied rule** | The finding misreads the code or applies a rule outside its scope. |
 
-Use **Fixed** for the code change, **Documented** for a limit stated in a
-code comment, **Deferred** for work tracked in a follow-up ticket, and
-**Declined** for a decision to leave the code as is. For a deferral that
-needs a ticket, use a `KEY-____` placeholder and flag it for me to fill.
+Use **Proposed** for an edit that has yet to be applied, **Fixed** for an applied
+code change, **Documented** for a limit stated in a code comment, **Deferred**
+for work tracked in a follow-up ticket, and **Declined** for a decision to leave
+the code as is. In What changed, say whether an applied edit is uncommitted,
+committed locally, or on the PR. For a deferral that needs a ticket, use a
+`KEY-____` placeholder and flag it for me to fill.
 
 If a finding is inaccurate and its suggested change is a harmless one-line
 edit that reads as well or better, propose it. Once approved and applied,
