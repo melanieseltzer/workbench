@@ -18,7 +18,7 @@ Start Claude Code in the PR's repo checkout. Ask in plain words, or type `/addre
 | You want | Ask |
 | --- | --- |
 | A verdict on every finding | "Go through the comments on #123. Which are legit?" |
-| A verdict on one comment | Paste a `#discussion_r…` URL and ask "does this hold?" |
+| A verdict on one comment or review body | Paste its GitHub permalink and ask "does this hold?" |
 | A check of an assessment | Paste the table and ask "does this still hold?" |
 | A reply to a reviewer | "Draft a reply to C2." |
 | What's new since last time | "Check #123 again." |
@@ -53,7 +53,7 @@ scripts/fetch-pr-feedback.sh 123 --repo OWNER/REPO --check
 
 A URL supplies the host, repo and PR number. A bare number uses the checkout's only remote or the configured GitHub CLI default. With multiple remotes and no default, pass a PR URL or `--repo [host/]owner/name`. GitHub CLI resolves the host for a bare `owner/name`.
 
-A full fetch prints the path to a private temporary directory with the raw data, complete PR commit history, and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. Both the full fetch and `--check` recheck the published feedback and PR metadata. If the script detects a change, retry the fetch. `--check` prints the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
+A full fetch prints the path to a private temporary directory with the raw data, complete PR commit history, and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. Both the full fetch and `--check` recheck the published feedback and PR metadata. Reaction and avatar changes leave the fingerprint stable. If the script detects a change, retry the fetch. `--check` prints the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
 
 ## What's in this folder
 

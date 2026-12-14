@@ -103,8 +103,9 @@ Column notes:
 - **Finding (exact title).** Copilot's inline comments have no title; use the
   title from its review overview and add `(opens "...")` with the comment's
   first words.
-- **Link.** `#discussion_r<id>` for a thread. For summary-only findings link
-  the summary comment and say "summary, no thread".
+- **Link.** `#discussion_r<id>` for a thread. For a summary-only finding, link
+  the summary comment and say "summary, no thread". For a finding in a
+  standalone review body, link the review and say "no thread".
 - **Reply.** Every Deferred and Declined row, and a Fixed row in the
   inaccurate bucket where a one-word reply ("Reworded.") saves me a thread,
   ends with the reply in a fenced `markdown` block, ready to paste: the
@@ -154,7 +155,9 @@ saving state and ignore extra fields when reading a saved file.
 ```
 
 - **fingerprint.** The output of `fetch-pr-feedback.sh --check`, or
-  `fingerprint.json` from a full fetch.
+  `fingerprint.json` from a full fetch. A saved fingerprint from an older
+  version may differ on the first rerun. Compare the recorded feedback with
+  the fresh snapshot to identify what changed.
 - **last_run.** When the last run fetched. The next report starts "Since
   <last_run>:".
 - **pr_ticket (top level).** The canonical ticket URL for the PR at the last

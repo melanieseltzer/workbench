@@ -47,10 +47,16 @@ Read the PR body and commits for its purpose and stated limits. Before probing
 or editing, confirm the checkout belongs to the PR's base or head repository
 and locate the reviewed SHA. Apply fixes in the intended PR checkout.
 
-For a comment URL, match its `#discussion_r` ID in `threads.json` or its
-`#issuecomment-` ID in `issue-comments.json`. Confirm it belongs to the linked
-PR and focus the assessment on that comment. For an inline comment, also read
-the original diff hunk using the confirmed host, base repository, and ID.
+For a feedback permalink, confirm the item belongs to the linked PR and focus
+the assessment on its body.
+
+- Match `#discussion_r` to the comment's `databaseId` in `threads.json`.
+- Match `#issuecomment-` to the comment's `id` in `issue-comments.json`.
+- Match `#pullrequestreview-` to the review's `id` in `reviews.json`. Use its
+  `commit_id` to locate the reviewed commit.
+
+For an inline comment, also read the original diff hunk using the confirmed
+host, base repository, and ID.
 
 ```sh
 gh api --hostname "$host" "repos/$owner/$repo/pulls/comments/$comment_id" \
@@ -74,10 +80,10 @@ Give each finding a stable label on first read. Use `Q1` onward for Qodo,
 from this PR's assessment or state. Qodo renumbers its summary on rescans,
 so I use the exact title to find or dismiss a finding.
 
-Record the finding's exact title and thread URL. For a summary-only finding,
-link the summary comment and say it has no thread. If one finding makes two
-claims with different verdicts, split it into `(a)` and `(b)` rows that
-refer to each other.
+Record the finding's exact title and thread URL. For a finding with no thread,
+link the conversation comment or review body that contains it and say it has
+no thread. If one finding makes two claims with different verdicts, split it
+into `(a)` and `(b)` rows that refer to each other.
 
 ### 3. Verify each finding
 

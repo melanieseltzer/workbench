@@ -15,7 +15,7 @@
 #   reviews.json        review-level bodies (Copilot's overview, Qodo's header)
 #   digest.md           feedback with original comment Markdown, one block per thread
 #   summary-findings.txt numbered findings inside summary comments, with their current number
-#   fingerprint.json    fingerprint of the exact data saved by this fetch
+#   fingerprint.json    fingerprint of PR context and published feedback
 #
 # With a bare number, use the checkout's only remote or a configured gh default.
 # Needs gh (authenticated), jq and shasum.
@@ -69,8 +69,8 @@ if [ -z "$repo" ]; then
 			*$'\n'*)
 				default_repo="$(gh repo set-default --view 2>/dev/null)" || default_repo=""
 				[ -n "$default_repo" ] || die 'Multiple Git remotes and no GitHub CLI default. Pass a PR URL or --repo.'
-				# Let gh pr view apply the configured default, including its host.
-				pr_url="$(gh pr view "$pr" --json url --jq .url)" || die 'Could not resolve the PR using the GitHub CLI default. Pass a PR URL or --repo.'
+				# Clear the environment override so gh uses the checkout default and its host.
+				pr_url="$(GH_REPO= gh pr view "$pr" --json url --jq .url)" || die 'Could not resolve the PR using the GitHub CLI default. Pass a PR URL or --repo.'
 				[[ "$pr_url" =~ $pull_url_pattern && "${BASH_REMATCH[4]}" = "$pr" ]] || die 'Could not confirm the PR URL from GitHub CLI.'
 				repo="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/${BASH_REMATCH[3]}" ;;
 			*)
@@ -243,9 +243,11 @@ fetch_reviews() {
 fingerprint() {
 	local hash
 	hash="$(jq -cesS '
+		def feedback_body: {id, html_url, body, user: (.user | {id, login, type}), author_association};
 		if length != 4 then error("Incomplete PR snapshot") else
 			[.[0], (.[1] | sort_by(.id) | map(.comments.nodes |= sort_by(.id))),
-			(.[2] | sort_by(.id)), (.[3] | sort_by(.id))]
+			(.[2] | map(feedback_body + {created_at}) | sort_by(.id)),
+			(.[3] | map(feedback_body + {state, submitted_at, commit_id}) | sort_by(.id))]
 		end
 	' | shasum -a 256)" || return
 	printf '{"sha256":"%s"}\n' "${hash%% *}"
