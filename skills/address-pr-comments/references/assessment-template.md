@@ -122,6 +122,10 @@ Save `pr-<n>-state.json` next to the assessment file. A later run reads it to
 match findings to labels and to tell what changed. Use the fields below when
 saving state and ignore extra fields when reading a saved file.
 
+Save the assessment before updating this state. If only the state is available,
+use its matching labels and thread history while rebuilding the assessment
+from fresh evidence.
+
 ```
 {
   "pr": <n>,
@@ -164,12 +168,12 @@ saving state and ignore extra fields when reading a saved file.
   completed scope check. Use `null` when you confirmed the PR has no ticket.
   A missing field means the previous association is unknown. Update it after
   resolving the current association and rechecking the affected verdicts.
-- **local_checkout.** Record the branch, local HEAD, whether status was clean,
-  and GitHub's PR head (`pr_head`) when the assessment's fix status was last
-  checked. Use `null` if no matching checkout is available. Recheck fix status
-  before the fingerprint shortcut if the snapshot or `pr_head` is missing,
-  the local branch or either head changed, or either checkout snapshot was
-  dirty. Keep the previous snapshot if the fix status check is incomplete.
+- **local_checkout.** Record the verified PR worktree's branch, local HEAD,
+  whether status was clean, and GitHub's PR head (`pr_head`) when fix status
+  was last checked. Use `null` if no matching checkout is available. Recheck
+  fix status before the fingerprint shortcut if the snapshot or `pr_head` is
+  missing, the local branch or either head changed, or either checkout snapshot
+  was dirty. Keep the previous snapshot if the fix status check is incomplete.
 - **feedback.** Record the PR head, base ref, recorded base SHA (`baseRefOid`),
   live base branch tip (`liveBaseRefOid`), state, title hash and body hash.
   Use `null` for `live_base_sha` if GitHub has no live base ref. An absent

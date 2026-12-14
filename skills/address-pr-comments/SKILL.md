@@ -43,9 +43,9 @@ Resolved threads show what already landed, including what a bot resolved
 after a rescan. Collapsed summaries can contain findings without an inline
 thread.
 
-Read the PR body and commits for its purpose and stated limits. Before probing
-or editing, confirm the checkout belongs to the PR's base or head repository
-and locate the reviewed SHA. Apply fixes in the intended PR checkout.
+Read the PR body and commits for its purpose and stated limits. Before probing,
+confirm the checkout belongs to the PR's base or head repository and locate the
+reviewed SHA.
 
 For a feedback permalink, confirm the item belongs to the linked PR and focus
 the assessment on its body.
@@ -68,7 +68,7 @@ original commit and hunk to establish the claim, then check the current head.
 Note whether the thread is resolved, whether I replied, and whether sibling
 findings share the verdict.
 
-If the PR has a saved assessment, use
+If the PR has a saved assessment or state file, use
 [Refresh a saved assessment](#refresh-a-saved-assessment) to see what needs
 checking. When I paste an assessment and ask whether it holds, recheck every
 row against the fresh evidence.
@@ -130,6 +130,15 @@ keep the verdict in the inaccurate bucket, mark it Fixed, and draft
 Edit only the findings I ask you to fix. A yes to a proposal that names rows
 authorizes edits to those rows.
 
+Before editing, run `git branch --show-current` in the target worktree. Use
+`headRefName` and `headRepository` from fresh `pr.json` to verify the local
+branch and its GitHub destination. Check the tracking or push ref to distinguish
+branches with the same name on a fork and its upstream. If the current worktree
+is detached or on another branch, look for the intended branch with
+`git worktree list` and verify that worktree. If the local branch has a different
+name or its destination is unclear, use the branch I identify for this PR. Ask
+me to identify it if I haven't already done so.
+
 - Reuse the reviewer's suggested code where it is correct. Say which parts
   came from the suggestion and which you changed.
 - For a new regression test, run it against the pre-fix code in a disposable
@@ -148,11 +157,11 @@ updated assessment and state.
 
 Use [assessment-template.md](references/assessment-template.md). Save the
 assessment at `local/reviews/pr-<n>-review-assessment.md` when the repo ignores
-`local/`, otherwise in the session scratchpad. Put the state file beside it
-and update both when a row changes. Preserve existing labels and known thread
-history. Order rows by GitHub thread position (file, then line), with
-summary-only findings last. Print the absolute assessment path whenever you
-update it.
+`local/`, otherwise in the session scratchpad. When a row changes, save the
+assessment before updating the state file beside it. Preserve existing labels
+and known thread history. Order rows by GitHub thread position (file, then
+line), with summary-only findings last. Print the absolute assessment path
+whenever you update it.
 
 ### 7. Report findings and draft replies in chat
 
@@ -189,22 +198,33 @@ it buys today.
 
 ## Refresh a saved assessment
 
-Find `pr-<n>-state.json` beside the assessment in `local/reviews/` or the
-scratchpad. Match the host, owner, repo, and PR number. If the host is
-missing, corroborate the target with the assessment's PR link. If the saved
-files belong to a different PR with the same number, use a private scratch
-directory. Start with a full assessment when there is no matching state.
+Look for both saved files in `local/reviews/` or the scratchpad. Match the host,
+owner, repo, and PR number. If the host is missing, corroborate the target with
+the assessment's PR link. If the saved files belong to a different PR with the
+same number, use a private scratch directory. Start with a full assessment when
+there is no matching state.
+
+If the assessment is missing, empty, or unreadable, rebuild it from fresh
+evidence even when the fingerprint matches. Reuse labels and thread history
+from matching state. Report the rebuild and its path. If the assessment cannot
+be saved, report the blocker and keep the previous state.
 
 1. **Compare the PR snapshot and checkout.** Compare the new fingerprint with
-   the last successful assessment. In the verified checkout, read the current
-   branch, `git rev-parse --verify HEAD`, and
-   `git status --porcelain=v1 --untracked-files=normal`. Recheck fix status if
-   the saved snapshot is missing, the local branch or HEAD changed, either
-   snapshot has local edits, or GitHub's PR head changed since fix status was
-   last checked. Recheck when that last checked PR head is unknown. Compare
-   the relevant patches in the worktree, local commits, and GitHub's PR head
-   to tell what is uncommitted, committed locally, or pushed. Check the pushed
-   commit even when the reviewed files stayed the same after a rewrite.
+   the last successful assessment. Verify the PR worktree as in
+   [Apply the fixes I request](#5-apply-the-fixes-i-request) before checking
+   local fix status. In that worktree, read the current branch,
+   `git rev-parse --verify HEAD`, and
+   `git status --porcelain=v1 --untracked-files=normal`. If the PR worktree is
+   unavailable, check GitHub's fix status and report that local status still
+   needs verification.
+
+   Recheck fix status if the saved snapshot is missing, the local branch or
+   HEAD changed, either snapshot has local edits, or GitHub's PR head changed
+   since fix status was last checked. Recheck when that last checked PR head
+   is unknown. Compare the relevant patches in the worktree, local commits,
+   and GitHub's PR head to tell what is uncommitted, committed locally, or
+   pushed. Check the pushed commit even when the reviewed files stayed the
+   same after a rewrite.
 2. **Recheck supporting evidence.** Re-resolve the ticket using fresh
    `pr.json` and the
    [ticket lookup rules](references/verification.md#3-the-tickets-accepted-decisions).
@@ -249,6 +269,6 @@ directory. Start with a full assessment when there is no matching state.
    changed verdicts and fix status, threads resolved or reopened, and decisions
    I need to make. Include the assessment path. Give bucket counts if they
    changed. Say "Nothing new on #<n> since <last_run>" and give the assessment
-   path only when the fingerprint and supporting evidence match, no verdict
-   or local fix status needs rechecking, and there is no further work in my
-   request.
+   path only when there is a readable assessment for this PR, the fingerprint
+   and supporting evidence match, no verdict or local fix status needs
+   rechecking, and there is no further work in my request.

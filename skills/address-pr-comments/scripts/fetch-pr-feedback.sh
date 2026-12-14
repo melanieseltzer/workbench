@@ -64,17 +64,28 @@ if [ -z "$repo" ]; then
 		repo="$url_repo"
 	else
 		remotes="$(git remote 2>/dev/null)" || die 'Pass a PR URL or --repo outside a GitHub checkout'
+		# Resolve the checkout across authenticated hosts before falling back to
+		# GH_HOST for accounts configured only through the environment.
 		case "$remotes" in
 			'') die 'Pass a PR URL or --repo outside a GitHub checkout' ;;
 			*$'\n'*)
-				default_repo="$(gh repo set-default --view 2>/dev/null)" || default_repo=""
+					checkout_host=""
+					default_repo="$(GH_HOST= gh repo set-default --view 2>/dev/null)" || default_repo=""
+					if [ -z "$default_repo" ] && [ -n "${GH_HOST:-}" ]; then
+						checkout_host="$GH_HOST"
+						default_repo="$(gh repo set-default --view 2>/dev/null)" || default_repo=""
+					fi
 				[ -n "$default_repo" ] || die 'Multiple Git remotes and no GitHub CLI default. Pass a PR URL or --repo.'
-				# Clear the environment override so gh uses the checkout default and its host.
-				pr_url="$(GH_REPO= gh pr view "$pr" --json url --jq .url)" || die 'Could not resolve the PR using the GitHub CLI default. Pass a PR URL or --repo.'
+					pr_url="$(GH_HOST="$checkout_host" GH_REPO= gh pr view "$pr" --json url --jq .url)" || die 'Could not resolve the PR using the GitHub CLI default. Pass a PR URL or --repo.'
 				[[ "$pr_url" =~ $pull_url_pattern && "${BASH_REMATCH[4]}" = "$pr" ]] || die 'Could not confirm the PR URL from GitHub CLI.'
 				repo="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/${BASH_REMATCH[3]}" ;;
 			*)
-				repo="$(gh repo view --json url --jq .url)" || die 'Could not resolve the checkout repository. Pass a PR URL or --repo.'
+					if [ -n "${GH_HOST:-}" ]; then
+						repo="$(GH_HOST= GH_REPO= gh repo view --json url --jq .url 2>/dev/null)" || repo=""
+					fi
+					if [ -z "$repo" ]; then
+						repo="$(GH_REPO= gh repo view --json url --jq .url)" || die 'Could not resolve the checkout repository. Pass a PR URL or --repo.'
+					fi
 				repo="${repo#https://}" ;;
 		esac
 	fi

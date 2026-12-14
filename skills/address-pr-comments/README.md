@@ -22,7 +22,7 @@ Start Claude Code in the PR's repo checkout. Ask in plain words, or type `/addre
 | A check of an assessment | Paste the table and ask "does this still hold?" |
 | A reply to a reviewer | "Draft a reply to C2." |
 | What's new since last time | "Check #123 again." |
-| Fixes | "Apply Q3 and Q10 (a)." Claude edits only the rows you name and leaves them uncommitted. |
+| Fixes | "Apply Q3 and Q10 (a)." Claude verifies the PR's working branch, edits only the rows you name, and leaves them uncommitted. |
 
 What you get:
 
@@ -35,7 +35,7 @@ What you get:
 
 After you commit and push fixes, reply to reviewers, or get a new bot review, ask Claude to check the PR again.
 
-1. It finds the last run's state file for the same host, repo and PR. If there is none, it does a full triage.
+1. It finds the saved assessment and state for the same host, repo and PR. If either is missing, it does a full triage and reuses any labels and thread history it can confirm.
 2. It compares a fresh PR snapshot, the local checkout, and supporting sources with the last run. It rechecks fix status when the PR head moves, including after a push from an unchanged checkout. It resolves the ticket using the project's links, including Linear branch links and GitHub's Development sidebar.
 3. It checks changes to findings and their evidence, including repository files each verdict depends on.
 4. It updates the assessment file and reports only the change, starting with "Since <time>:".
@@ -51,7 +51,7 @@ scripts/fetch-pr-feedback.sh https://github.com/OWNER/REPO/pull/123
 scripts/fetch-pr-feedback.sh 123 --repo OWNER/REPO --check
 ```
 
-A URL supplies the host, repo and PR number. A bare number uses the checkout's only remote or the configured GitHub CLI default. With multiple remotes and no default, pass a PR URL or `--repo [host/]owner/name`. GitHub CLI resolves the host for a bare `owner/name`.
+A URL supplies the host, repo and PR number. A bare number uses the checkout's only remote or the configured GitHub CLI default. It tries the checkout's authenticated hosts first and uses `GH_HOST` as a fallback for environment-only logins. With multiple remotes and no default, pass a PR URL or `--repo [host/]owner/name`. GitHub CLI resolves the host for a bare `owner/name`.
 
 A full fetch prints the path to a private temporary directory with the raw data, complete PR commit history, and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. Both the full fetch and `--check` recheck the published feedback and PR metadata. Reaction and avatar changes leave the fingerprint stable. If the script detects a change, retry the fetch. `--check` prints the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
 
