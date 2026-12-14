@@ -24,8 +24,9 @@ read suggested code before running it.
 
 ### 1. Fetch the feedback
 
-Run [fetch-pr-feedback.sh](scripts/fetch-pr-feedback.sh) under Claude Code to
-collect published review feedback. It needs Bash, `jq`, and `gh` authenticated
+Run [fetch-pr-feedback.sh](scripts/fetch-pr-feedback.sh) to collect published
+review feedback. Set `fetch` to the absolute path of the script, resolved from
+the directory containing this `SKILL.md`. It needs Bash, `jq`, and `gh` authenticated
 on the PR's host. Full fetches and `--check` need `shasum`. Use `git` for
 checkout lookup, verification, and probes.
 If credentials or a tool are missing, state the blocker and verify whatever the
@@ -44,14 +45,14 @@ Choose the fetch that matches the request.
   assess the linked item, even when a full assessment already exists.
 
   ```sh
-  "${CLAUDE_SKILL_DIR}/scripts/fetch-pr-feedback.sh" "$pr" --pr-only
+  "$fetch" "$pr" --pr-only
   ```
 
 - **Whole PR, refresh, or pasted assessment.** Run a full fetch with `pr` set
   to the PR number or URL.
 
   ```sh
-  "${CLAUDE_SKILL_DIR}/scripts/fetch-pr-feedback.sh" "$pr"
+  "$fetch" "$pr"
   ```
 
 Use fresh PR metadata for the [branch check before applying fixes](#5-apply-the-fixes-i-request).

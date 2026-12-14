@@ -12,7 +12,7 @@ Personal development environment: configuration, apps, agent preferences, settin
 | [`claude`](./claude) | Claude Code settings, linked into `~/.claude/`. |
 | [`context`](./context) | Shared agent instructions in an `AGENTS.md` loaded by Claude Code and Codex. |
 | [`config`](./config) | Shell, Git and terminal configuration, linked into `~`. |
-| [`skills`](./skills) | Personal agent skills, linked into `~/.claude/skills/`. |
+| [`skills`](./skills) | Personal skills for Claude Code and Codex. |
 
 Each folder has its own README.
 

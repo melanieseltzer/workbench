@@ -1,19 +1,19 @@
 # address-pr-comments
 
-Claude reads Qodo, Copilot, and human feedback on your PR. It checks findings against the code, pinned dependencies, the linked ticket, and repo precedent. It saves an assessment, applies requested fixes in your working tree, and puts findings and paste-ready replies in chat.
+This skill reviews Qodo, Copilot, and human feedback on your PR. It checks findings against the code, pinned dependencies, the linked ticket, and repo precedent. It saves an assessment, applies requested fixes in your working tree, and puts findings and paste-ready replies in chat.
 
 You commit and push the fixes, post replies, and resolve threads.
 
 ## Setup
 
-- **Install:** [`skills/install.sh`](../install.sh) links this folder into your [Claude Code skills directory](../README.md). Or copy the folder there.
+- **Install:** [`skills/install.sh`](../install.sh) links this folder into the [Claude Code and Codex skills directories](../README.md). Or copy the folder into your agent’s skills directory.
 - **Bash, Git, GitHub CLI, and `jq`.** Sign in with `gh` on the PR's host. Full fetches and `--check` also need `shasum`.
-- **Your ticket tracker's connector or CLI,** so Claude can read the ticket.
+- **Your ticket tracker's connector or CLI,** so the agent can read the ticket.
 - **A checkout of any repo the PR depends on,** like the backend a mock copies. Keep repository-specific evidence and check commands in the relevant project's local notes.
 
 ## Use it
 
-Start Claude Code in the PR's repo checkout. Ask in plain words, or type `/address-pr-comments <pr>`.
+Start your agent in the PR's repo checkout. Ask in plain words, or invoke `/address-pr-comments <pr>` in Claude Code or `$address-pr-comments <pr>` in Codex.
 
 | You want | Ask |
 | --- | --- |
@@ -22,18 +22,18 @@ Start Claude Code in the PR's repo checkout. Ask in plain words, or type `/addre
 | A check of an assessment | Paste the table and ask "does this still hold?" |
 | A reply to a reviewer | "Draft a reply to C2 in the saved assessment for PR #123." |
 | What's new since last time | "Check #123 again." |
-| Fixes | "Apply Q3 and Q10 (a)." Claude verifies the PR's working branch, edits only the rows you name, and leaves them uncommitted. |
+| Fixes | "Apply Q3 and Q10 (a)." The agent verifies the PR's working branch, edits only the rows you name, and leaves them uncommitted. |
 
 What you get:
 
-- **An assessment file** at `local/reviews/pr-<n>-review-assessment.md` when the repo ignores it and its state file. Otherwise Claude uses the session scratchpad or a private temporary directory. Claude prints the path every time it changes the file.
+- **An assessment file** at `local/reviews/pr-<n>-review-assessment.md` when the repo ignores it and its state file. Otherwise the agent uses the session scratchpad or a private temporary directory. The agent prints the path every time it changes the file.
 - **Three buckets:** “Accurate, belongs in this PR,” “Accurate, not a change for this PR,” and “Inaccurate or misapplied rule.” Each row has an action (Proposed, Fixed, Documented, Deferred, Declined), a confidence level and, where needed, a reply to paste.
 - **Labels that stay put.** Q1 is Qodo, C1 Copilot, H1 a human. Qodo renumbers its summary on rescans, so dismiss findings by title.
 - **A state file,** `pr-<n>-state.json`, next to the assessment. Later runs use it to match findings to labels and to tell what's new.
 
 ## Run it again
 
-After you commit and push fixes, reply to reviewers, or get a new bot review, ask Claude to check the PR again.
+After you commit and push fixes, reply to reviewers, or get a new bot review, ask your agent to check the PR again.
 
 1. It finds the saved assessment and state for the same host, repo and PR. If either is missing or only individual comments have been checked, it does a full triage and reuses any labels and thread history it can confirm.
 2. It compares a fresh PR snapshot, the local checkout, and supporting sources with the last run. It rechecks fix status when the PR head moves, including after a push from an unchanged checkout. It resolves the ticket using the project's links, including Linear branch links and GitHub's Development sidebar.
