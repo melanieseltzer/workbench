@@ -7,7 +7,7 @@ You commit and push the fixes, post replies, and resolve threads.
 ## Setup
 
 - **Install:** [`skills/install.sh`](../install.sh) links this folder into `~/.claude/skills/`. Or copy the folder there.
-- **GitHub CLI 2.63.0 or newer, `jq` and `shasum`.** Sign in with `gh` on the PR's host. The Homebrew bundle keeps installed versions. Run `brew upgrade gh` if your Homebrew installation is older than the minimum.
+- **GitHub CLI, `jq` and `shasum`.** Sign in with `gh` on the PR's host. The Homebrew bundle keeps installed versions.
 - **Your ticket tracker's connector or CLI,** so Claude can read the ticket.
 - **A checkout of any repo the PR depends on,** like the backend a mock copies. Keep repository-specific evidence and check commands in the relevant project's local notes.
 
@@ -36,7 +36,7 @@ What you get:
 After you commit and push fixes, reply to reviewers, or get a new bot review, ask Claude to check the PR again.
 
 1. It finds the last run's state file for the same host, repo and PR. If there is none, it does a full triage.
-2. It compares a fresh PR snapshot, including the live base branch tip, with the last run. It also compares local checkout state and supporting sources. It resolves the ticket using the project's links, including Linear branch links and GitHub's Development sidebar.
+2. It compares a fresh PR snapshot, the local checkout, and supporting sources with the last run. It rechecks fix status when the PR head moves, including after a push from an unchanged checkout. It resolves the ticket using the project's links, including Linear branch links and GitHub's Development sidebar.
 3. It checks changes to findings and their evidence, including repository files each verdict depends on.
 4. It updates the assessment file and reports only the change, starting with "Since <time>:".
 
@@ -51,7 +51,9 @@ scripts/fetch-pr-feedback.sh https://github.com/OWNER/REPO/pull/123
 scripts/fetch-pr-feedback.sh 123 --repo OWNER/REPO --check
 ```
 
-A URL supplies the host, repo and PR number. For a bare number, run it from the repo checkout or add `--repo [host/]owner/name`. GitHub CLI resolves the host for a bare `owner/name`. The fetch prints the path to a private temporary directory with the raw data and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. A full fetch and `--check` both recheck PR metadata after collecting feedback. If the PR changed, retry the fetch with a fresh output path. `--check` prints the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
+A URL supplies the host, repo and PR number. A bare number uses the checkout's only remote or the configured GitHub CLI default. With multiple remotes and no default, pass a PR URL or `--repo [host/]owner/name`. GitHub CLI resolves the host for a bare `owner/name`.
+
+A full fetch prints the path to a private temporary directory with the raw data, complete PR commit history, and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. Both the full fetch and `--check` recheck the published feedback and PR metadata. If the script detects a change, retry the fetch. `--check` prints the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
 
 ## What's in this folder
 

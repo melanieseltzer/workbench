@@ -128,7 +128,7 @@ saving state and ignore extra fields when reading a saved file.
   "fingerprint": {"sha256": "<hash>"},
   "last_run": "<timestamp>",
   "pr_ticket": "<canonical ticket URL>",
-  "local_checkout": {"branch": "<branch>", "head": "<sha>", "clean": true},
+  "local_checkout": {"branch": "<branch>", "head": "<sha>", "clean": true, "pr_head": "<sha>"},
   "feedback": {
     "pr": {"head": "<sha>", "base_ref": "<branch>", "base_sha": "<sha>", "live_base_sha": "<sha>", "state": "OPEN", "title_hash": "<hash>", "body_hash": "<hash>"},
     "threads": {"<thread id>": {"resolved": true, "outdated": false}},
@@ -161,10 +161,12 @@ saving state and ignore extra fields when reading a saved file.
   completed scope check. Use `null` when you confirmed the PR has no ticket.
   A missing field means the previous association is unknown. Update it after
   resolving the current association and rechecking the affected verdicts.
-- **local_checkout.** Record the branch, local HEAD and whether status was
-  clean when the assessment's fix status was last checked. Use `null` if no
-  matching checkout is available. A missing snapshot, changed branch or HEAD,
-  or a dirty checkout triggers a refresh before the fingerprint shortcut.
+- **local_checkout.** Record the branch, local HEAD, whether status was clean,
+  and GitHub's PR head (`pr_head`) when the assessment's fix status was last
+  checked. Use `null` if no matching checkout is available. Recheck fix status
+  before the fingerprint shortcut if the snapshot or `pr_head` is missing,
+  the local branch or either head changed, or either checkout snapshot was
+  dirty. Keep the previous snapshot if the fix status check is incomplete.
 - **feedback.** Record the PR head, base ref, recorded base SHA (`baseRefOid`),
   live base branch tip (`liveBaseRefOid`), state, title hash and body hash.
   Use `null` for `live_base_sha` if GitHub has no live base ref. An absent

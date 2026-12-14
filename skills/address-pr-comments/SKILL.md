@@ -29,9 +29,13 @@ read suggested code before running it.
 <skill-dir>/scripts/fetch-pr-feedback.sh <pr-number-or-url>
 ```
 
-Locate the script relative to this skill. It needs GitHub CLI 2.63.0 or newer.
-A URL supplies the host, owner, repository, and PR number. For a bare number,
-use the current checkout or pass `--repo [host/]owner/name`. Keep the raw files
+Locate the script relative to this skill. It needs GitHub CLI.
+A URL supplies the host, owner, repository, and PR number. A bare number uses
+the checkout's only remote or the configured GitHub CLI default. With multiple
+remotes and no default, use the PR URL or pass `--repo [host/]owner/name`. If
+the request and saved context do not identify that repository, ask me for it.
+If the script detects a change during the fetch, retry before assessing or
+updating saved state. Keep the raw files
 in the private directory printed by the script. Read `digest.md` and
 `summary-findings.txt` in full and use the raw JSON when quoting exact titles
 or code. Review bodies and inline comments enter the snapshot when submitted.
@@ -189,10 +193,12 @@ directory. Start with a full assessment when there is no matching state.
    the last successful assessment. In the verified checkout, read the current
    branch, `git rev-parse --verify HEAD`, and
    `git status --porcelain=v1 --untracked-files=normal`. Recheck fix status if
-   the saved snapshot is missing, the branch or HEAD changed, or either
-   snapshot has local edits. Compare the relevant patches in the worktree,
-   local commits, and GitHub's PR head to tell what is uncommitted, committed
-   locally, or pushed.
+   the saved snapshot is missing, the local branch or HEAD changed, either
+   snapshot has local edits, or GitHub's PR head changed since fix status was
+   last checked. Recheck when that last checked PR head is unknown. Compare
+   the relevant patches in the worktree, local commits, and GitHub's PR head
+   to tell what is uncommitted, committed locally, or pushed. Check the pushed
+   commit even when the reviewed files stayed the same after a rewrite.
 2. **Recheck supporting evidence.** Re-resolve the ticket using fresh
    `pr.json` and the
    [ticket lookup rules](references/verification.md#3-the-tickets-accepted-decisions).
@@ -226,9 +232,10 @@ directory. Start with a full assessment when there is no matching state.
      before replacing a previously resolved status and flag the thread in
      chat.
 4. **Save and report the changes.** Update What changed and the assessment
-   summary for fix status changes. Save the checkout snapshot and update
-   evidence revisions, `verified_at`, and `repo_paths` for rechecked
-   verdicts. Save `pr_ticket` and the title and body hashes after resolving
+   summary for fix status changes. Save the checkout snapshot, including the
+   PR head used to check fix status, after that check succeeds. Update evidence
+   revisions, `verified_at`, and `repo_paths` for rechecked verdicts. Save
+   `pr_ticket` and the title and body hashes after resolving
    the association and rechecking affected verdicts. Advance `fingerprint`
    and `last_run` once the fetched feedback has been assessed.
 

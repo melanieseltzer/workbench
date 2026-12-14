@@ -17,7 +17,8 @@
 #   summary-findings.txt numbered findings inside summary comments, with their current number
 #   fingerprint.json    fingerprint of the exact data saved by this fetch
 #
-# Needs gh 2.63.0 or newer (authenticated), jq and shasum.
+# With a bare number, use the checkout's only remote or a configured gh default.
+# Needs gh (authenticated), jq and shasum.
 set -euo pipefail
 
 die() { printf '%s\n' "$*" >&2; exit 2; }
@@ -35,7 +36,7 @@ while [ $# -gt 0 ]; do
 		--check|--pr-only)
 			[[ "$mode" = full || "$mode" = "$1" ]] || die 'Use either --check or --pr-only'
 			mode="$1"; shift ;;
-		-h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+		-h|--help) sed -n '2,21p' "$0"; exit 0 ;;
 		-*) die "Unknown option: $1" ;;
 		*) [ -z "$pr" ] || die 'Pass one pull request'; pr="$1"; shift ;;
 	esac
@@ -56,18 +57,26 @@ elif ! [[ "$pr" =~ ^[1-9][0-9]*$ ]]; then
 	die 'Pass a PR number or an HTTPS pull request URL (see --help)'
 fi
 
-if [ "$mode" != --pr-only ]; then
-	pr_view_help="$(gh pr view --help 2>/dev/null)" || die 'Install GitHub CLI 2.63.0 or newer to fetch PR feedback.'
-	grep -Eq '(^|[[:space:],])baseRefOid([[:space:],]|$)' <<< "$pr_view_help" \
-		|| die 'GitHub CLI 2.63.0 or newer is required for baseRefOid. Update gh and try again.'
-fi
+command -v gh >/dev/null || die 'Install GitHub CLI to fetch PR feedback.'
 
 if [ -z "$repo" ]; then
 	if [ -n "$url_repo" ]; then
 		repo="$url_repo"
 	else
-		repo="$(gh repo view --json url --jq .url)" || die 'Pass --repo outside a GitHub checkout'
-		repo="${repo#https://}"
+		remotes="$(git remote 2>/dev/null)" || die 'Pass a PR URL or --repo outside a GitHub checkout'
+		case "$remotes" in
+			'') die 'Pass a PR URL or --repo outside a GitHub checkout' ;;
+			*$'\n'*)
+				default_repo="$(gh repo set-default --view 2>/dev/null)" || default_repo=""
+				[ -n "$default_repo" ] || die 'Multiple Git remotes and no GitHub CLI default. Pass a PR URL or --repo.'
+				# Let gh pr view apply the configured default, including its host.
+				pr_url="$(gh pr view "$pr" --json url --jq .url)" || die 'Could not resolve the PR using the GitHub CLI default. Pass a PR URL or --repo.'
+				[[ "$pr_url" =~ $pull_url_pattern && "${BASH_REMATCH[4]}" = "$pr" ]] || die 'Could not confirm the PR URL from GitHub CLI.'
+				repo="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/${BASH_REMATCH[3]}" ;;
+			*)
+				repo="$(gh repo view --json url --jq .url)" || die 'Could not resolve the checkout repository. Pass a PR URL or --repo.'
+				repo="${repo#https://}" ;;
+		esac
 	fi
 elif ! [[ "$repo" =~ $repo_pattern ]]; then
 	[[ "$repo" =~ $hostless_repo_pattern ]] || die 'Use [host/]owner/name for --repo'
@@ -94,12 +103,12 @@ query($owner: String!, $name: String!, $pr: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $pr) {
       number title body url state
-      author { login }
+      author { login ... on User { id name } }
       baseRefName baseRefOid
       baseRef { target { oid } }
       headRefName headRefOid
-      headRepository { name }
-      headRepositoryOwner { login }
+      headRepository { id name nameWithOwner }
+      headRepositoryOwner { id login ... on User { name } }
       closingIssuesReferences(first: 10) {
         nodes { url }
         pageInfo { hasNextPage }
@@ -125,14 +134,35 @@ if [ "$mode" = --pr-only ]; then
 fi
 
 fetch_pr() {
-	local details
-	details="$(gh pr view "$pr" --repo "$repo" --json number,title,author,headRefName,headRefOid,headRepository,headRepositoryOwner,baseRefName,baseRefOid,url,body,state,commits)" || return
-	printf '%s\n' "$details" "$1" | jq -es '
-		def review_context: {number, url, state, title, body, baseRefName, baseRefOid, headRefName, headRefOid};
-		.[0] as $details | .[1] as $context
-		| if ($details | review_context) == ($context | review_context) then
-			$details + ($context | {liveBaseRefOid, linkedIssueUrls})
-		  else error("Pull request changed during the fetch. Run it again.") end
+	{
+		printf '%s\n' "$1"
+		gh api graphql --hostname "$host" --paginate -f query='
+query($owner: String!, $name: String!, $pr: Int!, $endCursor: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $pr) {
+      baseRefOid headRefOid
+      commits(first: 100, after: $endCursor) {
+        totalCount
+        pageInfo { hasNextPage endCursor }
+        nodes { commit {
+          oid messageHeadline messageBody committedDate authoredDate
+          authors(first: 100) { nodes { name email user { id login } } }
+        } }
+      }
+    }
+  }
+}' -f owner="$owner" -f name="$name" -F pr="$pr"
+	} | jq -es '
+		.[0] as $context
+		| [.[1:][] | .data.repository.pullRequest] as $pages
+		| if any($pages[]; .baseRefOid != $context.baseRefOid or .headRefOid != $context.headRefOid)
+		  then error("Pull request changed during the fetch. Run it again.") else . end
+		| [$pages[].commits.nodes[].commit | .authors |= [.nodes[] | {name, email, id: (.user.id // ""), login: (.user.login // "")}]] as $commits
+		| ($commits | length) as $count
+		| if $pages[-1].commits.pageInfo.hasNextPage != false or any($pages[]; .commits.totalCount != $count)
+			or ($commits | unique_by(.oid) | length) != $count
+		  then error("Incomplete PR commit history. Run it again.")
+		  else $context + {commits: $commits} end
 	'
 }
 
@@ -221,13 +251,31 @@ fingerprint() {
 	printf '{"sha256":"%s"}\n' "${hash%% *}"
 }
 
+fetch_snapshot() {
+	local context details threads issue_comments reviews initial_hash
+	local current_threads current_issue_comments current_reviews current_hash
+	context="$(fetch_pr_context)" || return
+	details="$(fetch_pr "$context")" || return
+	threads="$(fetch_threads)" || return
+	issue_comments="$(fetch_issue_comments)" || return
+	reviews="$(fetch_reviews)" || return
+	initial_hash="$(printf '%s\n' "$details" "$threads" "$issue_comments" "$reviews" | fingerprint)" || return
+
+	# In reverse order, each feedback source brackets the end of the first read.
+	current_reviews="$(fetch_reviews)" || return
+	current_issue_comments="$(fetch_issue_comments)" || return
+	current_threads="$(fetch_threads)" || return
+	verify_pr_context "$context" || return
+	current_hash="$(printf '%s\n' "$details" "$current_threads" "$current_issue_comments" "$current_reviews" | fingerprint)" || return
+	[ "$initial_hash" = "$current_hash" ] || die 'Review feedback changed during the fetch. Run it again.'
+
+	printf '%s\n' "$details" "$threads" "$issue_comments" "$reviews" "$initial_hash" | jq -ces '
+		{pr: .[0], threads: .[1], issue_comments: .[2], reviews: .[3], fingerprint: .[4]}
+	'
+}
+
 if [ "$mode" = --check ]; then
-	initial_context="$(fetch_pr_context)"
-	check_fingerprint="$({
-		fetch_pr "$initial_context" && fetch_threads && fetch_issue_comments && fetch_reviews &&
-			verify_pr_context "$initial_context"
-	} | fingerprint)" || exit $?
-	printf '%s\n' "$check_fingerprint"
+	fetch_snapshot | jq -ce '.fingerprint'
 	exit 0
 fi
 
@@ -255,12 +303,11 @@ if [ "$(uname -s)" = Darwin ]; then
 fi
 set -o noclobber
 
-initial_context="$(fetch_pr_context)"
-fetch_pr "$initial_context" > "$out/pr.json"
-fetch_threads > "$out/threads.json"
-fetch_issue_comments > "$out/issue-comments.json"
-fetch_reviews > "$out/reviews.json"
-verify_pr_context "$initial_context"
+snapshot="$(fetch_snapshot)"
+jq '.pr' <<< "$snapshot" > "$out/pr.json"
+jq '.threads' <<< "$snapshot" > "$out/threads.json"
+jq '.issue_comments' <<< "$snapshot" > "$out/issue-comments.json"
+jq '.reviews' <<< "$snapshot" > "$out/reviews.json"
 
 {
 	jq -r '"# PR \(.number): \(.title)\n\n\(.url)\nauthor: \(.author.login)\nbranch: \(.headRefName) -> \(.baseRefName)   head: \(.headRefOid[0:9])   state: \(.state)\ncommits: \(.commits | map(.oid[0:9] + " " + .messageHeadline) | join(" | "))\n"' "$out/pr.json"
@@ -291,8 +338,7 @@ jq -c '.[]' "$out/issue-comments.json" | while IFS= read -r comment; do
 	fi
 done > "$out/summary-findings.txt"
 
-cat "$out/pr.json" "$out/threads.json" "$out/issue-comments.json" "$out/reviews.json" \
-	| fingerprint > "$out/fingerprint.json"
+jq -c '.fingerprint' <<< "$snapshot" > "$out/fingerprint.json"
 
 threads=$(jq length "$out/threads.json")
 open=$(jq '[.[] | select(.isResolved | not)] | length' "$out/threads.json")
