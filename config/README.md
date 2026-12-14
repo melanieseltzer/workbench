@@ -26,14 +26,16 @@ Installs:
 - [Pure prompt](https://github.com/sindresorhus/pure)
 - [zsh-syntax-highlighting plugin](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md#with-a-plugin-manager)
 
+If `~/.oh-my-zsh` exists without `oh-my-zsh.sh`, the installer moves it to `~/.oh-my-zsh.backup-<timestamp>` before reinstalling. Recover any local customizations from that backup.
+
 Links into `~`, so edits here take effect without copying anything:
 
 - `zsh/zshrc` → `~/.zshrc`
 - `git/gitconfig` → `~/.gitconfig`
 - `git/gitignore` → `~/.gitignore_global`
-- `hyper/hyper.js` → `~/.hyper.js`
+- `hyper/hyper.js` → `~/.hyper.js`, adapted from [Hyper's default configuration](https://github.com/vercel/hyper/blob/v3.4.1/app/config/config-default.js). The [upstream license](./hyper/LICENSE) applies to the Hyper code.
 - `mise/config.toml` → `${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml`
-- the [git-auto-status plugin](https://gist.github.com/oshybystyi/475ee7768efc03727f21)
+- The [Git auto-status plugin](./zsh/plugins/git-auto-status/git-auto-status.plugin.zsh), which shows `git status` after successful `add`, `rm`, `reset`, `commit`, and `fetch` commands.
 - the Karabiner folder, `.config/karabiner`. Karabiner's automatic configuration backups in `automatic_backups/` are excluded from Git.
 
 If one of those paths is already a real file or folder, it's moved aside to `<name>.backup-<timestamp>` first.

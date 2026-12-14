@@ -1,29 +1,25 @@
-#
-# Run git status after specified set of command
-#
-# @author Oleksandr Shybystyi oleksandr.shybystyi@gmail.com
-#
+# Inspired by Oleksandr Shybystyi's git-auto-status plugin.
+# https://gist.github.com/oshybystyi/475ee7768efc03727f21
+# The original status check could hide a failed Git command. Run the check
+# only after success and preserve the exit code of the command the user ran.
 
-# default list of git commands `git status` is running after
 gitPreAutoStatusCommands=(
-    'add'
-    'rm'
-    'reset'
-    'commit'
-    'fetch'
+  add
+  rm
+  reset
+  commit
+  fetch
 )
 
-# taken from http://stackoverflow.com/a/8574392/4647743
-function elementInArray() {
-  local e
-  for e in "${@:2}"; do [[ "$e" == "$1" ]] && return 0; done
-  return 1
-}
+git() {
+  command git "$@" || return $?
 
-function git() {
-    command git $@
-
-    if (elementInArray $1 $gitPreAutoStatusCommands); then
-        command git status
+  local subcommand
+  for subcommand in "${gitPreAutoStatusCommands[@]}"; do
+    if [[ "${1:-}" == "$subcommand" ]]; then
+      command git status || true
+      break
     fi
+  done
+  return 0
 }

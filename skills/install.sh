@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Link each skills/<name> folder into ~/.claude/skills/<name>.
+# Link each skills/<name> folder into Claude Code's skills directory.
 # Run it again after you add a skill. It never replaces a real folder.
 set -euo pipefail
 
 skills="$(cd "$(dirname "$0")" && pwd)"
-target="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
+target="${CLAUDE_SKILLS_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills}"
 mkdir -p "$target"
 
 for dir in "$skills"/*/; do

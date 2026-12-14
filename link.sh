@@ -1,9 +1,22 @@
 # Loaded by the folders' install.sh scripts. Not run on its own.
 
+# Move an existing path aside and print the backup path.
+backup_path() {
+  local path="$1" backup base n=0
+  base="$path.backup-$(date +%Y%m%d%H%M%S)" || return 1
+  backup="$base"
+  while [ -e "$backup" ] || [ -L "$backup" ]; do
+    n=$((n + 1))
+    backup="$base-$n"
+  done
+  mv "$path" "$backup" || return 1
+  printf '%s\n' "$backup"
+}
+
 # link_file <source> <target>
 # Replace symlinks; preserve real files and directories as backups.
 link_file() {
-  local src="$1" dest="$2" backup base n=0 old
+  local src="$1" dest="$2" backup old
   if [ ! -e "$src" ]; then
     echo "error   missing source: $src" >&2
     return 1
@@ -23,13 +36,7 @@ link_file() {
     fi
     echo "relink  $dest"
   elif [ -e "$dest" ]; then
-    base="$dest.backup-$(date +%Y%m%d%H%M%S)"
-    backup="$base"
-    while [ -e "$backup" ] || [ -L "$backup" ]; do
-      n=$((n + 1))
-      backup="$base-$n"
-    done
-    mv "$dest" "$backup" || return 1
+    backup="$(backup_path "$dest")" || return 1
     if ! ln -s "$src" "$dest"; then
       mv "$backup" "$dest" || true
       return 1

@@ -6,7 +6,7 @@ You commit and push the fixes, post replies, and resolve threads.
 
 ## Setup
 
-- **Install:** [`skills/install.sh`](../install.sh) links this folder into `~/.claude/skills/`. Or copy the folder there.
+- **Install:** [`skills/install.sh`](../install.sh) links this folder into your [Claude Code skills directory](../README.md). Or copy the folder there.
 - **Bash, Git, GitHub CLI, and `jq`.** Sign in with `gh` on the PR's host. Full fetches and `--check` also need `shasum`.
 - **Your ticket tracker's connector or CLI,** so Claude can read the ticket.
 - **A checkout of any repo the PR depends on,** like the backend a mock copies. Keep repository-specific evidence and check commands in the relevant project's local notes.

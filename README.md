@@ -34,6 +34,8 @@ The root `install.sh` runs the module installers in explicit dependency order (b
 
 No install script deletes a file. Existing files at symlink destinations are backed up to `<name>.backup-<timestamp>` before linking.
 
+Review the [shell configuration](./config/zsh/zshrc) before linking it. Its `cde` alias starts Claude Code with permission prompts bypassed. Run `claude` for the normal permission prompts.
+
 ### After installing
 
 1. Open a new terminal to load the updated `.zshrc`.
