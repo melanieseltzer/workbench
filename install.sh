@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "$0")" && pwd)"
 
-for component in brew config claude context skills; do
+for component in brew config claude agents skills; do
   echo "== $component"
   "$repo/$component/install.sh"
 done

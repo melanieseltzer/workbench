@@ -9,8 +9,8 @@ Personal development environment: configuration, apps, agent preferences, settin
 | Folder | What it is |
 | --- | --- |
 | [`brew`](./brew) | Command-line tools and apps, from a Brewfile. |
-| [`claude`](./claude) | Claude Code settings, linked into `~/.claude/`. |
-| [`context`](./context) | Shared agent instructions in an `AGENTS.md` loaded by Claude Code and Codex. |
+| [`claude`](./claude) | Claude Code-specific settings. |
+| [`agents`](./agents) | Shared instructions for Claude Code and Codex. |
 | [`config`](./config) | Shell, Git and terminal configuration, linked into `~`. |
 | [`skills`](./skills) | Personal skills for Claude Code and Codex. |
 
@@ -30,7 +30,7 @@ git clone git@github.com:melanieseltzer/workbench.git ~/Repos/workbench
 ~/Repos/workbench/install.sh
 ```
 
-The root `install.sh` runs the module installers in explicit dependency order (brew, config, claude, context, skills). Each installer is safe to run again, including after pulling changes. To set up an individual module, run its own `install.sh`.
+The root `install.sh` runs the module installers in explicit dependency order (brew, config, claude, agents, skills). Each installer is safe to run again, including after pulling changes. To set up an individual module, run its own `install.sh`.
 
 No install script deletes a file. Existing files at symlink destinations are backed up to `<name>.backup-<timestamp>` before linking.
 

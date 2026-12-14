@@ -1,14 +1,14 @@
-# context
+# agents
 
-How I like to work, loaded into every agent session.
+Shared instructions for Claude Code and Codex.
 
 ## How sessions load it
 
-[`AGENTS.md`](./AGENTS.md) holds everything, in one file. `install.sh` links it to each tool's global instructions:
+[`AGENTS.md`](./AGENTS.md) holds the shared preferences. By default, `install.sh` links it to these global instruction paths.
 
 ```
-context/AGENTS.md  ←── ~/.claude/CLAUDE.md    Claude Code
-                   ←── ~/.codex/AGENTS.md     Codex
+agents/AGENTS.md  ←── ~/.claude/CLAUDE.md    Claude Code
+                  ←── ~/.codex/AGENTS.md    Codex
 ```
 
 It's one file, not several, because only Claude Code follows `@` imports. Other tools would read an import line as plain text.
