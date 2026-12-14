@@ -1,10 +1,10 @@
 ---
 name: address-pr-comments
 description: >-
-  Verifies GitHub pull request feedback from Qodo, Copilot, and human reviewers.
-  Use to triage a PR, check a comment or review permalink, verify a pasted
-  assessment, refresh a saved assessment, draft a reply for the author to post,
-  or apply selected review fixes locally.
+  Verifies GitHub pull request feedback from Qodo, Copilot, and human reviewers
+  and saves a review assessment. Use to triage PR comments, check a comment or
+  review permalink, verify or refresh an assessment, draft a reply for the
+  author to post, or apply selected review fixes locally.
 ---
 
 # Address PR comments
@@ -55,6 +55,7 @@ Choose the fetch that matches the request.
   ```
 
 Use fresh PR metadata for the [branch check before applying fixes](#5-apply-the-fixes-i-request).
+Read it from standard output for `--pr-only` or from `pr.json` for a full fetch.
 
 If a full fetch reports a changing snapshot or incomplete commit history,
 retry once. If the fetch fails, report the error and preserve saved state.
@@ -66,6 +67,8 @@ For either fetch, look for the saved assessment and state. Confirm the host,
 owner, repository, and PR number before reusing rows or updating either file.
 If the state lacks the host, corroborate it with the assessment's PR link.
 Use a separate private directory if files for another PR occupy the path.
+When I name a finding by label, use the matching assessment to identify its
+source link and exact claim. One source can contain several findings.
 
 After a full fetch, use the [refresh workflow](references/refresh.md) if this
 PR has saved files. Recheck every row in a pasted assessment against the fresh
@@ -136,7 +139,7 @@ Edit only the findings I ask you to fix. A yes to a proposal that names rows
 authorizes edits to those rows.
 
 Before editing, run `git branch --show-current` in the target worktree. Use
-`headRefName` and `headRepository` from fresh `pr.json` to verify the local
+`headRefName` and `headRepository` from fresh PR metadata to verify the local
 branch and its GitHub destination. Check the tracking or push ref to distinguish
 branches with the same name on a fork and its upstream. If the current worktree
 is detached or on another branch, look for the intended branch with

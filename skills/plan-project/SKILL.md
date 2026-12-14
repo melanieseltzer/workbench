@@ -4,7 +4,7 @@ description: >-
   Defines a checkable first release, orders work by dependency, and reviews
   or updates project plans. Use when turning an idea or spec into a build plan,
   deciding what can ship or start now, drafting project tickets or work-item
-  handoffs, or checking a plan against a changed decision, code, or release.
+  handoffs, or checking what changed, what shipped, and what remains in the plan.
 ---
 
 # Plan a project

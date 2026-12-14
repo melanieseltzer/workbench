@@ -40,6 +40,19 @@ and the repo’s relevant checks. Follow the user’s instructions for edits and
 any external actions.
 ```
 
+A ticket requires assigned and unassigned orders in one list. The design
+settles the label. The API representation is still open.
+
+```markdown
+Work on the order list in [ORD-42](tickets/ORD-42.md). Check that an assigned
+order shows its owner and an unassigned order shows “Unassigned” as specified
+in the [design decision](decisions/order-owner-label.md).
+
+The [draft contract](contracts/orders.md) leaves one question open for the API
+owner. Confirm whether an unassigned order omits `owner` or returns `null`
+before wiring up the live API. Check both display states with fixtures.
+```
+
 ## Audit after a change
 
 ```markdown

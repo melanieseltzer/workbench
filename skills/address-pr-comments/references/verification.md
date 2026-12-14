@@ -69,9 +69,11 @@ Use an explicit ticket I give you for this review when applicable. Otherwise,
 resolve it using the project's linking convention and fresh PR metadata.
 
 - Check the PR title and body for the project's ticket key or link.
-- For Linear, also check `headRefName` for a branch-linked issue ID. Follow
-  Linear's linking rules, including `skip` or `ignore` for that issue ID.
-- For GitHub Issues, check `linkedIssueUrls` in `pr.json` for issues linked
+- For Linear, also check `headRefName` for a branch-linked issue ID. The PR
+  description can suppress that automatic link with `skip ENG-123` or
+  `ignore ENG-123`.
+  [Linear's linking rules](https://linear.app/docs/github#magic-words)
+- For GitHub Issues, check `linkedIssueUrls` in the PR metadata for issues linked
   through Development, including links added without a title or body change.
   A `null` value means the link list is unavailable or incomplete.
 
