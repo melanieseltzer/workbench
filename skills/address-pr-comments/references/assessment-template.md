@@ -112,32 +112,42 @@ Column notes:
   rows in these two buckets are blocks, not table rows, so the block fits.
 - **What changed.** Says what landed and whether it has a test. "No test" is
   a valid value and must be stated.
+- **Confidence.** Include the verification basis and confidence with the
+  verdict, in the Why it holds column or the row's reply block.
 
 ## State file
 
 Save `pr-<n>-state.json` next to the assessment file. A later run reads it to
-match findings to labels and to tell what changed. The markdown stays the
-file I read; this one is for the skill.
+match findings to labels and to tell what changed. Use the fields below when
+saving state and ignore extra fields when reading a saved file.
 
 ```
 {
   "pr": <n>,
-  "repo": "<owner>/<repo>",
-  "fingerprint": {"head": "<sha>", "state": "OPEN", "threads": <n>, "open": <n>, "comments": <n>, "reviews": <n>, "latest": "<timestamp>"},
+  "repo": "<host>/<owner>/<repo>",
+  "fingerprint": {"sha256": "<hash>"},
   "last_run": "<timestamp>",
-  "mode": "passive",
-  "seen_comment_ids": [<comment id>, ...],
+  "pr_ticket": "<canonical ticket URL>",
+  "local_checkout": {"branch": "<branch>", "head": "<sha>", "clean": true},
+  "feedback": {
+    "pr": {"head": "<sha>", "base_ref": "<branch>", "base_sha": "<sha>", "live_base_sha": "<sha>", "state": "OPEN", "title_hash": "<hash>", "body_hash": "<hash>"},
+    "threads": {"<thread id>": {"resolved": true, "outdated": false}},
+    "comments": {"<kind>:<id>": "<body hash>"}
+  },
   "rows": {
     "Q3": {
       "title": "Mock orders show made-up refunds",
       "url": "https://github.com/<owner>/<repo>/pull/<n>#discussion_r<comment id>",
-      "comment_id": <comment id>,
+      "comment_id": "<comment id>",
       "thread_id": "PRRT_...",
       "path": "<path/to/file>",
       "thread": "resolved",
       "bucket": "fixed",
       "action": "Fixed",
-      "verified_at": "<sha>"
+      "verified_at": "<sha>",
+      "repo_paths": ["<path/to/file>", "<path/to/dependency>"],
+      "pr_ticket": "<canonical ticket URL>",
+      "evidence_revisions": {"<source URL>": "<revision or evidence hash>"}
     }
   }
 }
@@ -147,13 +157,50 @@ file I read; this one is for the skill.
   `fingerprint.json` from a full fetch.
 - **last_run.** When the last run fetched. The next report starts "Since
   <last_run>:".
-- **mode.** `passive` or `proactive`, as a record. It never turns proactive
-  on by itself; only my words in the session do.
-- **seen_comment_ids.** Every thread comment and conversation comment ID
-  already read. A new ID is a new comment.
+- **pr_ticket (top level).** The canonical ticket URL for the PR at the last
+  completed scope check. Use `null` when you confirmed the PR has no ticket.
+  A missing field means the previous association is unknown. Update it after
+  resolving the current association and rechecking the affected verdicts.
+- **local_checkout.** Record the branch, local HEAD and whether status was
+  clean when the assessment's fix status was last checked. Use `null` if no
+  matching checkout is available. A missing snapshot, changed branch or HEAD,
+  or a dirty checkout triggers a refresh before the fingerprint shortcut.
+- **feedback.** Record the PR head, base ref, recorded base SHA (`baseRefOid`),
+  live base branch tip (`liveBaseRefOid`), state, title hash and body hash.
+  Use `null` for `live_base_sha` if GitHub has no live base ref. An absent
+  `live_base_sha` means the previous run never checked it. If either PR text
+  hash changes or was never recorded, recheck
+  verdicts that depend on the PR's scope before saving both hashes. Record
+  thread status by thread ID. Keep `reopened: true` when a thread previously
+  recorded as resolved becomes open. Preserve that flag on later snapshots
+  and report reopened threads. Record a hash of each assessed body
+  by source (`thread`, `conversation`, or `review`) and ID. Compare IDs,
+  statuses and hashes to recognize additions, edits and removals, including
+  edits to review bodies whose submission time stays the same.
 - **rows.** Keyed by label. `title` is the match key for bot findings, since
   bots renumber their summaries. `path` is empty for summary-only findings
-  that name no file. `verified_at` is the head commit the verdict was checked
-  at. `comment_id` is the thread's first comment and `thread_id` the
-  thread's GraphQL `id` from `threads.json`; proactive mode replies to the
-  first and resolves the second. Both are empty for summary-only findings.
+  that name no file. `comment_id` is the first comment's `databaseId` from
+  `threads.json`.
+  Keep it as a decimal string to preserve all digits. `thread_id` is the
+  thread's GraphQL `id` from the same file and matches inline findings across
+  runs. Both IDs are empty for summary-only findings.
+- **verified_at and repo_paths (per row).** Save the head commit where the
+  verdict was checked and the repo-relative paths it depends on. Include the
+  reviewed file when it matters, plus dependencies such as helpers, tests,
+  configuration, and repo rules used as evidence. Include a directory when the
+  claim depends on which files exist there. Use `[]` if no path matters. Omit
+  the field if the dependencies are unknown or the list is incomplete. A
+  missing list requires reverification on a changed head. Update the commit
+  and paths together after reverifying.
+- **pr_ticket (per row).** Record the canonical URL of the PR ticket used as
+  evidence for this verdict, or `null` if the verdict used no PR ticket
+  evidence. Reverify an older ticket-backed row that lacks this field. Update
+  the URL and its evidence revision together after verification.
+- **evidence_revisions.** Key by the canonical URL of each mutable source the
+  verdict depends on, including tickets and cited precedent threads. Record a
+  revision that covers the evidence used, or hash the relevant text and replies.
+  An empty map means verification used no mutable source outside the PR and
+  its commits. A missing map means the previous run did not track all of this
+  evidence. Use older `ticket_revisions` to locate ticket evidence, reverify
+  the row, and then save the complete map. Advance a revision only when the
+  verdict has been verified against it.

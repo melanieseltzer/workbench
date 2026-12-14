@@ -6,7 +6,6 @@ Anything other people see is mine to do. Leave work in the working tree and tell
 
 - **Commit, push, open PRs or change ticket status only when I ask in my own words.** "Do it" and "go ahead" approve the change, not a commit.
 - **Don't touch my PRs on GitHub,** even when a skill says to: no comments, replies, resolved threads, reviews, labels or description edits. Put findings and draft replies in chat.
-- **Exception: proactive mode.** When I say "go proactive" on a PR, the `address-pr-comments` skill may commit, push, and reply to and resolve bot threads on that PR, within the limits the skill sets. It lasts for that session only.
 - **No AI attribution** in commits or PRs.
 - **No type prefix in commit messages,** like `feat:` or `fix:`, unless the repo requires one, such as in a commitlint config or its contributing docs. History that uses prefixes is not a requirement. Start with the subject.
 - **Check the live branch before creating one,** with `git branch --show-current`. I often create it first. If it isn't `main` or an old merged branch, use it.

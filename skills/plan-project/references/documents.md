@@ -1,7 +1,7 @@
 # The four documents
 
 Each doc has one job. When something doesn't fit a doc's job, it goes in
-another doc, or in Linear.
+another doc, or in the issue tracker.
 
 | Put it in | When it is |
 | --- | --- |
@@ -9,10 +9,10 @@ another doc, or in Linear.
 | Proposal | A decision, or something frontend needs from backend |
 | Implementation plan | How we build it: file paths, mechanics, rollout steps |
 | Open questions tracker | Anything not settled, from any source |
-| Linear | Status, phases, milestones, ownership, dates |
+| Issue tracker | Status, phases, milestones, ownership, dates |
 
-Leave status, phase tables and delivery tables out of every doc. They drift
-from Linear within a week.
+Link to the issue tracker for status, phases and delivery dates so they have
+one source.
 
 ## Data contract
 
@@ -83,12 +83,12 @@ Outline (use what applies):
 - Errors and partial data: what fails together and what fails alone.
 - Mocks: how the UI runs without the backend, and how to see each failure
   state.
-- Rollout: the flag, the gated route, and how today's page keeps working
-  until cutover.
+- Rollout: the project's preview and access controls, and how existing
+  behavior is preserved until cutover.
 - What we need from the backend, as a list of asks.
 
 Leave out: open items (they go to the tracker), phases and milestone numbers
-(they're in Linear), and a log of reviews.
+(they're in the issue tracker), and a log of reviews.
 
 ## Open questions tracker
 
@@ -111,7 +111,7 @@ Rules:
 - "What this means" says in plain words what the answer changes for the
   frontend: extra loading states, a page that waits, a ticket that moves.
 - "Needed by" names the ticket the answer blocks, never a date. Dates live in
-  Linear.
+  the issue tracker.
 - Write questions as asks to a team, never "questions for <person>".
 - When an answer changes another doc, make that edit, then move the row to
   Resolved with the answer.

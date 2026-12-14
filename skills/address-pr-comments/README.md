@@ -1,15 +1,15 @@
 # address-pr-comments
 
-Triage and verify review feedback on your own PR: Qodo and Copilot findings and human comments. Claude checks each finding against the code, any repo it depends on at the commit the PR pins, the linked ticket, and repo precedent. It writes an assessment file to work from while you resolve threads, and drafts replies for you to paste.
+Claude reads Qodo, Copilot, and human feedback on your PR. It checks findings against the code, pinned dependencies, the linked ticket, and repo precedent. It saves an assessment, applies requested fixes in your working tree, and puts findings and paste-ready replies in chat.
 
-By default it never posts to GitHub, resolves threads, commits or pushes. You do the GitHub pass yourself. For a PR where you'd rather it handled the bots too, turn on [proactive mode](#passive-and-proactive).
+You commit and push the fixes, post replies, and resolve threads.
 
 ## Setup
 
 - **Install:** [`skills/install.sh`](../install.sh) links this folder into `~/.claude/skills/`. Or copy the folder there.
-- **`gh` and `jq`:** `gh` signed in with access to the PR's repo.
+- **GitHub CLI 2.63.0 or newer, `jq` and `shasum`.** Sign in with `gh` on the PR's host. The Homebrew bundle keeps installed versions. Run `brew upgrade gh` if your Homebrew installation is older than the minimum.
 - **Your ticket tracker's connector or CLI,** so Claude can read the ticket.
-- **A checkout of any repo the PR depends on,** like the backend a mock copies. Notes for a repo you review in often go in `references/repos/<owner>-<repo>.md`; the skill offers to start one.
+- **A checkout of any repo the PR depends on,** like the backend a mock copies. Keep repository-specific evidence and check commands in the relevant project's local notes.
 
 ## Use it
 
@@ -33,49 +33,25 @@ What you get:
 
 ## Run it again
 
-The usual cycle: run it, fix and reply, push, wait for the bots to rescan, then run it again in the same session. A later run picks up where the last one stopped.
+After you commit and push fixes, reply to reviewers, or get a new bot review, ask Claude to check the PR again.
 
-1. It finds the last run's state file. If there is none, it does a full triage.
-2. It checks a one-line fingerprint of the PR. If nothing changed, it says "Nothing new since <time>" and stops.
-3. Otherwise it fetches the feedback and handles only what is new: reviewer replies, your own replies, new findings, rows whose file changed since they were checked, and threads resolved or reopened.
+1. It finds the last run's state file for the same host, repo and PR. If there is none, it does a full triage.
+2. It compares a fresh PR snapshot, including the live base branch tip, with the last run. It also compares local checkout state and supporting sources. It resolves the ticket using the project's links, including Linear branch links and GitHub's Development sidebar.
+3. It checks changes to findings and their evidence, including repository files each verdict depends on.
 4. It updates the assessment file and reports only the change, starting with "Since <time>:".
 
 The state file keeps this working after a long session gets summarized, and in a new session when the assessment lives in `local/reviews/`. Files in the scratchpad don't carry over to a new session.
-
-## Passive and proactive
-
-Passive is the default: Claude reports, fixes only the rows you name, and leaves GitHub to you.
-
-Say "go proactive on #123" and, for that PR and the rest of the session, Claude also does the GitHub pass on bot findings:
-
-- Fixes every bot finding whose verdict rests on a check (a probe, the backend at the pinned commit, the ticket, a precedent thread), not just a reading.
-- Runs the change check, commits once, and pushes. If the check fails, it stops and posts nothing.
-- Replies on each of those bot threads ("Fixed in `abc123`." or the drafted decline) and resolves them.
-
-It still leaves these to you, with drafts:
-
-- Judgment calls.
-- Deferrals that need a ticket.
-- Every human reviewer's thread.
-- Summary-only findings, which have no thread.
-- Files that have uncommitted edits it didn't make.
-
-It never edits the PR description or labels, submits a review, force pushes, or touches the ticket.
-
-Every report starts with `Mode: proactive` or `Mode: passive`. Say "go passive" to switch back. A new session always starts passive, even if the state file says the PR was proactive.
-
-Proactive mode needs a matching exception in your global Claude rules if they forbid commits or GitHub writes. Without it, those rules win.
 
 ## The fetch script
 
 You can run it without Claude:
 
 ```sh
-scripts/fetch-pr-feedback.sh 123 --out /tmp/pr-123   # everything, plus a readable digest.md
-scripts/fetch-pr-feedback.sh 123 --check               # one-line fingerprint, writes nothing
+scripts/fetch-pr-feedback.sh https://github.com/OWNER/REPO/pull/123
+scripts/fetch-pr-feedback.sh 123 --repo OWNER/REPO --check
 ```
 
-Run it from the repo checkout, or add `--repo owner/name`. `--help` lists the files it writes.
+A URL supplies the host, repo and PR number. For a bare number, run it from the repo checkout or add `--repo [host/]owner/name`. GitHub CLI resolves the host for a bare `owner/name`. The fetch prints the path to a private temporary directory with the raw data and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. A full fetch and `--check` both recheck PR metadata after collecting feedback. If the PR changed, retry the fetch with a fresh output path. `--check` prints the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
 
 ## What's in this folder
 

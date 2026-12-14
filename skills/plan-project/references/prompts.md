@@ -25,7 +25,7 @@ I'm most interested in whether it:
 - achieves what the <spec or RFC> and the design prototype need
 
 Sources:
-- Repos: <repos>, freshly pulled from main
+- Repos: <repos and the branches or revisions to review>
 - <Spec or RFC>: <link>
 - Design prototype: <link>
 - <Other linked docs, and whether to skip them>
@@ -53,7 +53,7 @@ anything until I say go.
 - Implementation plan: <link>, especially <sections>
 - Proof-of-concept branch, reference only: <branch, which files matter>
 - Design prototype, for design intent only: <link, what to skip>
-- Repos: <repos>, freshly pulled from main
+- Repos: <repos and the branches or revisions to review>
 
 ## Settled. Don't reopen these.
 - <one line per decision>
@@ -81,45 +81,49 @@ anything until I say go.
 Use after a backend PR merges or a big decision changes.
 
 ```markdown
-Re-audit the <project> work: my docs, my Linear tickets, and the code, against
+Re-audit the <project> work: my docs, my tickets, and the code, against
 what the backend has actually shipped. Tell me the state of the world and what
 needs to happen next. Report first. Don't edit any doc, ticket or code until I
 say go.
 
 ## Context
-<What I own, the Linear project, what merged and when, and the facts from the
-last audit, so the session can check whether they've changed.>
+<What I own, the tracker project, what shipped and when, and the sources and
+revisions from the last audit, including any approved fixes still pending.>
 
 ## Sources
 - Live docs (exactly these; don't recreate deleted ones): <links and ids>
-- Backend: <repo, paths>. Run git fetch and read origin/main.
-- Frontend: <repo, paths>. Read origin/main.
+- Backend: <repo, paths, and default or release branch>. Fetch and record the SHA.
+- Frontend: <repo, paths, and default or release branch>. Fetch and record the SHA.
+- Deployment or release evidence, when available: <source and deployed revision>.
 - Specs: <links>
-- Linear: <project, milestones, ticket ranges>
+- Issue tracker: <project, milestones, ticket ranges>
 
 ## Settled. Don't reopen these.
 - <one line per decision>
 
 ## What to check
 1. Backend drift since <date>, with file:line for each change.
-2. Every claim in the docs that the code on main contradicts: quote it and
+2. Every claim in the docs that the shipped code contradicts: quote it and
    cite the file:line.
 3. The data contract: does every source name something that really exists?
 4. The tracker: open rows now answered, resolved rows that are wrong, and
    questions living outside the tracker.
-5. Linear: ticket text against the code and docs, missing tickets, stale or
+5. Issue tracker: ticket text against the code and docs, missing tickets, stale or
    duplicate tickets.
 6. Links that point at deleted docs.
 
 ## Output
-- Lead with the state of the world in three or four sentences: what's real on
-  main, what's blocked, and on whom.
+- Lead with what has shipped in three or four sentences, using the deployment
+  or release evidence. Say if the deployed revision is unknown. Call out
+  relevant merged work still waiting to ship, what's blocked, and on whom.
 - Then findings ranked by reach, each with a confidence level and a trace.
   Report only what you traced, not speculation.
 - Split them into clear-cut fixes to apply on go, and calls that need me. End
   with the calls as one question.
 - Give doc edits as exact before and after text, and ticket text in full in a
   markdown block.
+- Record the revisions checked and the specific fixes pending approval or
+  carried over from an interrupted pass.
 ```
 
 ## Compare my side with theirs

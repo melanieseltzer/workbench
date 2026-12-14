@@ -20,7 +20,7 @@ work runs as a loop. Each step can run on its own, and I usually ask for one
 at a time:
 
 ```
- Sources: spec or RFC, design prototype, Linear project, repos, Slack
+ Sources: spec or RFC, design prototype, issue tracker, repos, linked discussions
         │
         ▼
  1. State of the world: report first, no edits
@@ -40,13 +40,14 @@ at a time:
  5. Per ticket: ticket plan → review with confidence → build → review against it
         │
         ▼
- 6. Something real lands → audit → fix code, tickets, docs, tracker in one pass
+ 6. Something real lands → audit → apply approved fixes → verify and record what's left
         └──────────────► back to 1
 ```
 
-My preferences in `~/.claude/CLAUDE.md` set the formats for tickets, PR
-descriptions, findings docs and chat answers. This skill relies on them and
-does not repeat them.
+Use the project and user instructions already loaded for ticket formats, PR
+descriptions, findings docs and chat answers. Use the project's existing docs,
+issue tracker and preview environment. When a service is unavailable, use the
+sources you can read and provide local drafts for any requested edits there.
 
 ## Standing rules
 
@@ -57,13 +58,13 @@ step.
    shipping a first version? If not, park it in the tracker or drop it. Optional
    tooling, mock accuracy, design sign-off on settled points and end dates for
    an experiment all wait. When I say "0 to 1", rank by what blocks shipping.
-2. **The frontend never waits on the backend.** Build against a draft or
-   mocked contract, behind a rollout flag that is on in prod for the team, so
-   people can see progress. Hooking up the real data is its own late ticket,
-   blocked by the backend work.
+2. **Start independent frontend work early.** If a draft or mock contract lets
+   the frontend move ahead safely, use the project's normal preview and access
+   controls. Ask before changing production rollout or access. When real data
+   depends on backend work, track that dependency in the hook-up ticket.
 3. **One home per kind of information.** Every open question, from any
    source, is a row in the open questions tracker and nowhere else. Status,
-   phases and milestone numbers live in Linear, never in docs. When a doc is
+   phases and milestone numbers live in the issue tracker. When a doc is
    superseded, move what's left into its home and suggest deleting the old
    doc. Don't start a new doc or tracker without asking.
 4. **One job and one reader per doc.** See
@@ -75,9 +76,9 @@ step.
    cut. Send design only real presentation or scope choices. Backend work is
    the backend's to ticket: put it in the tracker as a question, not as a
    ticket of mine.
-6. **Build experiments so they can be removed.** New files, a separate route
-   and feature folder, a flag. Keep edits to existing shared files minimal,
-   and copy instead of refactoring shared code. Today's pages stay untouched.
+6. **Build experiments so they can be removed.** Follow the repo's existing
+   pattern for isolating experiments. Keep shared changes small and preserve
+   existing behavior outside the experiment.
 7. **Findings must be critical and traced** to a file:line, a doc quote or a
    ticket. When findings keep piling up, ask whether we're deciding too much
    too early before fixing more.
@@ -92,16 +93,18 @@ step.
   nothing more.
 - **Split every report in two:** clear-cut fixes you'll apply on go, and calls
   that need me. End with the calls as one question.
-- **Read sources yourself, in full.** Pull the repos first (`git fetch`, read
-  `origin/main`). Read Claude Docs with the docs tools, never WebFetch. Don't
-  summarize a source through a subagent when its details matter.
+- **Read sources yourself, in full.** Fetch the relevant repos and read the
+  branch or revision the source refers to. Use the project's default branch
+  to verify what merged. Use its deployment or release source to verify what
+  shipped, and say when that revision is unknown. Read docs and discussions
+  with the tools available for those sources.
 - **Check `git status`** before you call anything uncommitted.
 - **Restate what's left** after every pass, briefly. Leave out items I've
   dismissed or said I'll handle. Don't show them again. Record each dismissed
   finding in the project's memory note, so later sessions don't raise it.
 - **Keep one memory note per project.** It holds links to the live docs, the
-  Linear project and the branches, key facts with their dates, and the
-  findings I've dismissed. No status: that lives in Linear.
+  issue tracker and the branches, dated facts, and findings I've dismissed.
+  Keep project status in the issue tracker.
 - **Give a confidence level** as a percentage when I ask whether something is
   sound, and say what would raise it.
 
@@ -109,11 +112,11 @@ step.
 
 Use when I'm starting out ("where do I begin") or after a long gap.
 
-1. Gather every source I name, plus the ones they link: the spec or RFC, the
-   design prototype branch, the Linear project, the relevant repos, and Slack
-   threads. Ask for a repo I haven't checked out instead of guessing.
+1. Gather the sources I name and the linked sources relevant to the question,
+   such as the spec, prototype, project tracker, repos and discussions. Note
+   any relevant source you couldn't access and what remains unverified.
 2. Report in this order:
-   - **What exists:** what's real on main in each repo, what the spec commits
+   - **What exists:** what has shipped in each repo, what the spec commits
      to for the first cut, and what the prototype shows beyond it.
    - **The seam:** where my side meets the other team's, who owns what, and
      what's undecided there.
@@ -134,9 +137,10 @@ There are four, each with one job. Outlines and rules for each are in
 | Implementation plan | How to build it: diagrams, code layout, errors, mocks, rollout | Me, and the sessions that build tickets |
 | Open questions tracker | Every open question, split by who answers, with what it means for us | Backend, design and product |
 
-Make docs as Claude Docs unless I say otherwise. Draw a diagram when a doc
-describes architecture. Use a placeholder like `<service-name>-api` for a
-name that isn't decided yet, so readers can see it's open.
+Create or edit docs in the project's existing destination when I ask. If it is
+unavailable, provide a local draft in an established location or write the
+proposed text in chat. Draw a diagram for architecture and mark names that are
+still open with a placeholder like `<service-name>-api`.
 
 When I ask for a doc to be restructured, state the changes before making them
 unless I've already said to go ahead.
@@ -170,10 +174,11 @@ is in [references/tickets.md](references/tickets.md). In short:
   It proves the whole path end to end, is never merged, and gets carved into
   build tickets. Its review findings get keys (F1, F2, …) and move onto the
   ticket that will fix each one.
-- Group build tickets into milestones by stage: foundation, then mocked, then
-  live. Prefix them with my side's name only when the Linear project also
-  holds another team's milestones.
-- Order by what has to be true first. The rollout flag and gate go first.
+- Group build tickets into milestones by stage when the project needs them:
+  foundation, then mocked, then live. Prefix them with my side's name only
+  when the project tracker also holds another team's milestones.
+- Order by what has to be true first. If a flag or gate is part of the rollout,
+  land it before the work that needs it.
 - Tickets stay short and link the implementation plan. The detail lives in the
   plan.
 - When the plan says a piece is modeled on something that exists, list that
@@ -208,16 +213,30 @@ or the ticket template in [references/prompts.md](references/prompts.md).
 
 Use when a backend PR merges, a spec changes or a decision flips.
 
-1. Audit with the audit prompt in [references/prompts.md](references/prompts.md):
-   backend drift, docs against code, the data contract, the tracker, Linear
-   and links.
-2. Lead with the state of the world in three or four sentences: what's real on
-   main, what's blocked, and on whom. When I ask "is it catastrophic?", say
-   what survives and what gets rewritten.
-3. On go, fix everything in one pass, in this order: code, tickets, docs,
-   tracker. Then restate what's left.
-4. Re-run the precedent check from step 4.
-5. Update the project's memory note with what changed and the date.
+1. Audit with the audit prompt in [references/prompts.md](references/prompts.md).
+   Record the repo commit and the versions or last edit times of the docs and
+   tickets used. Check backend drift, the docs, the data contract, the trackers
+   and links. Say what has shipped, what is blocked, and what can unblock it.
+2. List the specific fixes to apply on approval, including any ticket changes
+   or other shared writes. Apply only the changes the approval covers.
+3. Apply approved fixes in dependency order, usually code, tickets, docs, then
+   the open questions tracker. Before each shared write, record the intended
+   result and exact destination in the existing project memory note or running
+   progress report. Re-read the destination and the sources supporting the
+   change. If they changed, confirm the approved change still applies to that
+   destination. Stop on that item if it needs a different edit or target. Use a
+   revision check from the service when available.
+   Verify the result and record the resulting link or revision after each write.
+   Keep unrelated approved work moving.
+4. Re-run the precedent check from step 4, then report what's complete, what's
+   pending, and why. Record the audited revisions and incomplete fixes in the
+   existing project memory note when available, or leave them in the report.
+   On resume, check the live destination even for items still marked pending.
+   If a write already landed, record the existing result. Before repeating a
+   create, look in the approved project for the recorded outcome and reuse a
+   single exact match. If you cannot determine whether a previous write landed, leave
+   that item pending and report why. Continue with the other approved items
+   whose evidence still matches.
 
 ## Messages to other people
 
@@ -229,9 +248,8 @@ Use when a backend PR merges, a spec changes or a decision flips.
 
 ## Never
 
-- Create or edit Linear tickets until I ask. When I ask you to create one,
+- Create or edit tickets until I ask. When I ask you to create one,
   create it as me and assign it to me.
-- Edit another team's tickets, beyond adding my criteria under a divider when
-  I ask.
+- Edit another team's tickets beyond the specific reuse changes I approve.
 - Reopen a decision I've marked settled. Every prompt carries a "Settled"
   list for this.

@@ -4,7 +4,7 @@ Personal agent skills. `skills/install.sh` links each one into `~/.claude/skills
 
 | Skill | What it does |
 | --- | --- |
-| [`address-pr-comments`](./address-pr-comments) | Triage and verify review feedback on your own PR (Qodo, Copilot, humans), write an assessment file, and draft replies. Posts and commits only in proactive mode, which you turn on per PR. |
+| [`address-pr-comments`](./address-pr-comments) | Verify bot and human feedback on your PR, save an assessment, apply requested fixes locally, and draft replies for you to post. |
 | [`plan-project`](./plan-project) | Plan and steer a multi-week build that depends on another team: state of the world, four focused docs, reviews, tickets by area, and reconciling when the backend ships. |
 
 To use one skill without the whole repo, copy its folder into `~/.claude/skills/`.

@@ -29,14 +29,14 @@ that proves the whole path end to end under a mock.
 
 Group build tickets into a few milestones by stage, in the order the work can
 happen. Name each one after what's true of the tickets inside, not a number.
-Linear holds the order.
+Keep their order in the issue tracker.
 
 These three usually fit:
 
 - **Foundation:** what has to exist before any page can be built, such as a
-  new way to fetch data, mocks, and the rollout flag and gated route.
+  new way to fetch data, mocks, or preview access controls.
 - **Mocked:** pages built on mock data that follows the data contract, so they
-  can be seen behind the flag before the backend lands.
+  can be previewed before the backend lands.
 - **Live:** hooking up the real data, then cutover and cleanup of temporary
   routes. Blocked by the backend work.
 
@@ -47,7 +47,7 @@ Order inside each milestone by what has to be true first. The gate lands
 before any page that needs gating. Mocked tickets that don't need the
 foundation can start early.
 
-When the Linear project also holds another team's milestones on a different
+When the issue tracker project also holds another team's milestones on a different
 cadence, prefix mine with my side's name, like "FE: Mocked", so it's clear
 which are mine.
 
@@ -75,8 +75,8 @@ The PM or another team may have filed tickets in the project. They're not a
 structure I have to follow.
 
 - Reuse one when it matches a screen or outcome I'm building. Move it into my
-  milestone, assign it to me, and add my criteria under a clear divider such
-  as "Added by Melanie", so the author isn't surprised.
+  milestone, assign it to me, and add my criteria under a clear divider with
+  my name when I've approved those changes.
 - Leave their text above the divider alone.
 - Don't create tickets for another team's work. Ask them in the tracker.
 
