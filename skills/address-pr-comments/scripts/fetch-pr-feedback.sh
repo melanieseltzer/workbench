@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetch every piece of feedback on a pull request into one directory.
+# Fetch published feedback on a pull request into one directory.
 #
 # Usage: fetch-pr-feedback.sh <pr-number-or-url> [--repo [host/]owner/name] [--out dir | --check | --pr-only]
 #
@@ -10,7 +10,7 @@
 #
 # Writes:
 #   pr.json             PR metadata, live base commit, linked issue URLs, commits
-#   threads.json        every review thread (resolved ones too), with each comment's url
+#   threads.json        published review threads (resolved ones too), with comment URLs
 #   issue-comments.json conversation-tab comments (bot summaries live here)
 #   reviews.json        review-level bodies (Copilot's overview, Qodo's header)
 #   digest.md           feedback with original comment Markdown, one block per thread
@@ -146,7 +146,7 @@ verify_pr_context() {
 }
 
 thread_comment_fragment='fragment ThreadComment on PullRequestReviewComment {
-  id databaseId: fullDatabaseId url author { login __typename } body createdAt updatedAt
+  id databaseId: fullDatabaseId url author { login __typename } body createdAt updatedAt state
 }'
 
 fetch_thread_comments() {
@@ -193,7 +193,12 @@ $thread_comment_fragment" -f owner="$owner" -f name="$name" -F pr="$pr" \
 			.[1] as $comments | .[0] | map(if .id == $id then .comments.nodes = $comments else . end)
 		')" || return
 	done <<< "$(jq -r '.[] | select(.comments.totalCount > (.comments.nodes | length)) | .id' <<< "$threads")"
-	jq 'map(del(.comments.totalCount))' <<< "$threads"
+	# Finish pagination before filtering so counts match the unfiltered nodes.
+	jq 'map(
+		.comments.nodes |= map(select(.state == "SUBMITTED") | del(.state))
+		| select(.comments.nodes | length > 0)
+		| del(.comments.totalCount)
+	)' <<< "$threads"
 }
 
 fetch_issue_comments() {
@@ -201,7 +206,8 @@ fetch_issue_comments() {
 }
 
 fetch_reviews() {
-	gh api --hostname "$host" --paginate "repos/$owner/$name/pulls/$pr/reviews" | jq -es 'add // []'
+	gh api --hostname "$host" --paginate "repos/$owner/$name/pulls/$pr/reviews" \
+		| jq -es '(add // []) | map(select(.state != "PENDING"))'
 }
 
 fingerprint() {

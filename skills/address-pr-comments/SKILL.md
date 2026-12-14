@@ -34,9 +34,10 @@ A URL supplies the host, owner, repository, and PR number. For a bare number,
 use the current checkout or pass `--repo [host/]owner/name`. Keep the raw files
 in the private directory printed by the script. Read `digest.md` and
 `summary-findings.txt` in full and use the raw JSON when quoting exact titles
-or code. Resolved threads show what already landed, including what a bot
-resolved after a rescan. Collapsed summaries can contain findings without an
-inline thread.
+or code. Review bodies and inline comments enter the snapshot when submitted.
+Resolved threads show what already landed, including what a bot resolved
+after a rescan. Collapsed summaries can contain findings without an inline
+thread.
 
 Read the PR body and commits for its purpose and stated limits. Before probing
 or editing, confirm the checkout belongs to the PR's base or head repository

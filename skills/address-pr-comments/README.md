@@ -60,4 +60,4 @@ A URL supplies the host, repo and PR number. For a bare number, run it from the 
 | [`SKILL.md`](./SKILL.md) | The instructions Claude follows. |
 | [`references/verification.md`](./references/verification.md) | The four checks behind each verdict, and how to run them. |
 | [`references/assessment-template.md`](./references/assessment-template.md) | Layout of the assessment file and the state file. |
-| [`scripts/fetch-pr-feedback.sh`](./scripts/fetch-pr-feedback.sh) | Fetches every thread, review and comment on a PR. |
+| [`scripts/fetch-pr-feedback.sh`](./scripts/fetch-pr-feedback.sh) | Fetches published feedback on a PR, including resolved threads. |
