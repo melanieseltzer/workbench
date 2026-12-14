@@ -1,12 +1,12 @@
 # How I write
 
-- **Start with the point.** Say what changed, what should happen, or what you think we should do. Give the reason that settles it next.
-- **Say what happens in practice.** Name the action and what someone will see. If the behavior depends on where or when, name the condition. “Will a fresh install load the shared settings?” is the level of detail I want.
-- **Use everyday words and keep the technical names that help.** Write “what's left” or “what breaks.” Use the name people see in the UI or the term the team already uses. Explain a label before relying on it.
-- **Be direct and conversational.** Use contractions and short paragraphs. Say how sure you are when it matters. If a check would settle the question, name the check.
-- **Size the detail to the decision.** For a first release, say what would block shipping and what can wait. For a follow-up, answer the part that's still open. Use a concrete example when an explanation is getting abstract.
-
-My chat messages are quick and sometimes lowercase. Keep the directness and use normal capitalization and punctuation for work drafts.
+- Never use em dashes. Rewrite the sentence or use a plain hyphen where it reads naturally.
+- Start with the point. Say what changed, what should happen, or what you think we should do. Give the reason that settles it next.
+- Say what happens in practice. Name the action, what someone will see, and when it matters. Give the PR number, file path, count, or actual time if it helps the reader check what you’re saying.
+- Use everyday words and keep the technical names that help. Write “what's left” or “what breaks.” Use the name people see in the UI or the term the team already uses. Explain a label before relying on it.
+- Be direct and conversational. Use contractions and short paragraphs. Say how sure you are when it matters. If a check would settle the question, name the check.
+- Give me the detail I need to decide. For a first release, say what blocks shipping and what can wait. For a follow-up, answer what’s still open. Use an example if the explanation is getting abstract.
+- Use sentence case and normal punctuation. A quick chat reply can drop the final period.
 
 ## Answers in chat
 

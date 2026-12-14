@@ -27,9 +27,9 @@ The Guides section in `AGENTS.md` tells the agent when to open each file. A chat
 
 ## Keep it short
 
-- **Leave out what the agent already gets elsewhere.** Check the repo's `AGENTS.md`, `CONVENTIONS.md`, README, and skills, plus the tool's built-in instructions.
-- **Keep the rule and a short reason.** Drop incident details like PR numbers and dates.
-- **Keep it employer-neutral.** Knowledge about one job's codebase belongs in that job's repos or a work-only file, not here.
+- Leave out what the agent already gets elsewhere. Check the repo's `AGENTS.md`, `CONVENTIONS.md`, README, and skills, plus the tool's built-in instructions.
+- Keep the rule and a short reason. Drop incident details like PR numbers and dates.
+- Keep it employer-neutral. Knowledge about one job's codebase belongs in that job's repos or a work-only file, not here.
 
 ## Bringing in preferences from Claude's memory
 
@@ -41,4 +41,4 @@ Claude Code keeps its own notes in `~/.claude/projects/<project>/memory/`, separ
 
 ## Rules
 
-- **No secrets.** This repo is public.
+- No secrets. This repo is public.

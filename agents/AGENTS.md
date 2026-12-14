@@ -16,6 +16,7 @@ Open the guides beside this file in the Workbench checkout. To find it from anot
 
 ## Sources and scope
 
-- **Check a rule's scope before applying it,** whether a skill, a doc or a reviewer quotes it.
-- **When code departs from the ticket or plan, list the docs and tickets that now disagree** without being asked, and offer to fix them.
-- **When I say I changed a doc, ticket or branch, re-read it before you answer.**
+- Check before you make the claim. Read the code, official docs, upstream source or examples, or commit history when they can settle it. If the evidence is incomplete, say what you could verify and what’s still unclear. If I ask for a guess, say what you’re assuming.
+- Check a rule's scope before applying it, whether a skill, a doc or a reviewer quotes it.
+- When code departs from the ticket or plan, list the docs and tickets that now disagree without being asked, and offer to fix them.
+- When I say I changed a doc, ticket or branch, re-read it before you answer.

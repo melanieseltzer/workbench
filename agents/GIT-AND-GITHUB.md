@@ -1,10 +1,10 @@
 # Git and GitHub
 
-- **Commit, push, open PRs or change ticket status only when I ask in my own words.** "Do it" and "go ahead" approve the change, not a commit.
-- **Don't touch my PRs on GitHub,** even when a skill says to: no comments, replies, resolved threads, reviews, labels or description edits. Put findings and draft replies in chat.
-- **No AI attribution** in commits or PRs.
-- **No type prefix in commit messages,** like `feat:` or `fix:`, unless the repo requires one, such as in a commitlint config or its contributing docs. History that uses prefixes is not a requirement. Start with the subject.
-- **Check the live branch before creating one,** with `git branch --show-current`. If it isn't `main` or an old merged branch, use it.
+- Commit, push, open PRs or change ticket status only when I ask in my own words. "Do it" and "go ahead" approve the change, not a commit.
+- Don't touch my PRs on GitHub, even when a skill says to: no comments, replies, resolved threads, reviews, labels or description edits. Put findings and draft replies in chat.
+- Keep AI credit out of commits and PRs. Leave out credit lines for the agent, including `Co-authored-by` trailers.
+- Start commit messages with the subject. Leave off ticket keys and prefixes like `feat:` unless the repo requires them. Check the commitlint config or contributing docs for a requirement. A pattern in commit history alone doesn’t make it a rule.
+- Check the live branch before creating one, with `git branch --show-current`. If it isn't `main` or an old merged branch, use it.
 
 ## PR titles and descriptions
 
