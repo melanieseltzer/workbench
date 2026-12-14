@@ -11,15 +11,19 @@ agents/AGENTS.md  ←── ~/.claude/CLAUDE.md    Claude Code
                   ←── ~/.codex/AGENTS.md    Codex
 ```
 
+Codex loads the shared file by default. A nonempty `AGENTS.override.md` in the Codex config directory takes precedence. That directory defaults to `~/.codex` and can be set with `CODEX_HOME`.
+
 If either path is already a real file, `install.sh` moves it aside to a `.backup-<timestamp>` file before linking. Sessions that were already open pick up changes when you restart them.
 
 ## Where preferences go
 
-`AGENTS.md` is the file both tools load at startup. Its Writing section tells the agent when to open the other guides from this directory. A chat answer calls for `VOICE.md`. A PR draft also calls for `PR-DESCRIPTIONS.md`.
+The Guides section in `AGENTS.md` tells the agent when to open each file. A chat answer calls for `VOICE.md`. A PR draft also calls for `GIT-AND-GITHUB.md`.
 
-- Put rules about how the agent works in `AGENTS.md`.
+- Put rules that apply across tasks in `AGENTS.md`.
 - Put preferences for chat, paste-ready drafts, and review replies in [`VOICE.md`](./VOICE.md).
-- Put format rules in the guide for the thing being written. See [`TICKETS.md`](./TICKETS.md), [`PR-DESCRIPTIONS.md`](./PR-DESCRIPTIONS.md), and [`CLAUDE-DOCS.md`](./CLAUDE-DOCS.md).
+- Put instructions for writing or editing tickets and Claude docs in [`TICKETS.md`](./TICKETS.md) and [`CLAUDE-DOCS.md`](./CLAUDE-DOCS.md).
+- Put review standards in [`REVIEWS.md`](./REVIEWS.md) and code conventions in [`CODING.md`](./CODING.md).
+- Put Git and GitHub workflow rules and PR writing defaults in [`GIT-AND-GITHUB.md`](./GIT-AND-GITHUB.md).
 
 ## Keep it short
 

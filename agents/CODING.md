@@ -1,0 +1,5 @@
+# Coding
+
+- **Name frontend code after what the UI shows,** like list, detail or section. Use the backend's domain words only when the frontend or the plan already uses them.
+- **Before proposing a pattern, show where the app already uses it.** If it would be the first use, say so up front. A new precedent needs my sign-off.
+- **Name a ticket in a code comment only when the reader needs it,** like a TODO it closes or a long explanation it holds.
