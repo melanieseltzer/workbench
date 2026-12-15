@@ -212,7 +212,12 @@ query(\$id: ID!, \$endCursor: String) {
   }
 }
 $thread_comment_fragment" -f id="$1" \
-		| jq -es '[.[].data.node.comments.nodes[]]'
+		| jq -es '
+			[.[].data.node.comments] as $pages
+			| if $pages[-1].pageInfo.hasNextPage != false or any($pages[]; (.nodes | type) != "array")
+			  then error("Incomplete PR review thread comments. Run it again.")
+			  else [$pages[].nodes[]] end
+		'
 }
 
 fetch_threads() {
@@ -224,6 +229,7 @@ query(\$owner: String!, \$name: String!, \$pr: Int!, \$endCursor: String) {
   repository(owner: \$owner, name: \$name) {
     pullRequest(number: \$pr) {
       reviewThreads(first: 100, after: \$endCursor) {
+        totalCount
         pageInfo { hasNextPage endCursor }
         nodes {
           id isResolved isOutdated path line originalLine
@@ -237,7 +243,17 @@ query(\$owner: String!, \$name: String!, \$pr: Int!, \$endCursor: String) {
   }
 }
 $thread_comment_fragment" -f owner="$owner" -f name="$name" -F pr="$pr" \
-		| jq -es '[.[].data.repository.pullRequest.reviewThreads.nodes[]]')" || return
+		| jq -es '
+			[.[].data.repository.pullRequest.reviewThreads] as $pages
+			| [$pages[].nodes[]?] as $threads
+			| ($threads | length) as $count
+			| if $pages[-1].pageInfo.hasNextPage != false
+				or any($pages[]; (.nodes | type) != "array" or .totalCount != $count)
+				or any($threads[]; (.id | type) != "string")
+				or ($threads | unique_by(.id) | length) != $count
+			  then error("Incomplete PR review threads. Run it again.")
+			  else $threads end
+		')" || return
 	while IFS= read -r thread_id; do
 		[ -n "$thread_id" ] || continue
 		comments="$(fetch_thread_comments "$thread_id")" || return
@@ -245,12 +261,19 @@ $thread_comment_fragment" -f owner="$owner" -f name="$name" -F pr="$pr" \
 			.[1] as $comments | .[0] | map(if .id == $id then .comments.nodes = $comments else . end)
 		')" || return
 	done <<< "$(jq -r '.[] | select(.comments.totalCount > (.comments.nodes | length)) | .id' <<< "$threads")"
-	# Finish pagination before filtering so counts match the unfiltered nodes.
-	jq 'map(
-		.comments.nodes |= map(select(.state == "SUBMITTED") | del(.state))
-		| select(.comments.nodes | length > 0)
-		| del(.comments.totalCount)
-	)' <<< "$threads"
+	# Check counts before discarding unpublished comments.
+	jq -e '
+		if any(.[]; (.comments.nodes | type) != "array"
+			or any(.comments.nodes[]; (.id | type) != "string")
+			or .comments.totalCount != (.comments.nodes | length)
+			or .comments.totalCount != (.comments.nodes | unique_by(.id) | length))
+		then error("Incomplete PR review thread comments. Run it again.")
+		else map(
+			.comments.nodes |= map(select(.state == "SUBMITTED") | del(.state))
+			| select(.comments.nodes | length > 0)
+			| del(.comments.totalCount)
+		) end
+	' <<< "$threads"
 }
 
 fetch_issue_comments() {

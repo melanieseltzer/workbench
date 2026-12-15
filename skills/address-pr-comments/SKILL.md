@@ -58,8 +58,9 @@ Choose the fetch that matches the request.
 Use fresh PR metadata for the [branch check before applying fixes](#5-apply-the-fixes-i-request).
 Read it from standard output for `--pr-only` or from `pr.json` for a full fetch.
 
-If a full fetch reports a changing snapshot or incomplete commit history,
-retry once. If the fetch fails, report the error and preserve saved state.
+If a full fetch reports a changing snapshot, incomplete commit history, or
+incomplete review threads, retry once. If the fetch fails, report the error
+and preserve saved state.
 On success, leave the raw files in the private output directory printed by the
 script. Read `digest.md` and `summary-findings.txt` for a full assessment,
 including findings in collapsed summaries. Use the raw JSON for exact quotes.
