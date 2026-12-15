@@ -2,7 +2,7 @@
 
 Command-line tools and apps, installed with Homebrew from the [`Brewfile`](./Brewfile). macOS only. VS Code extensions come from VS Code Settings Sync instead.
 
-`install.sh` runs `brew bundle --no-upgrade`, which installs missing dependencies without upgrading existing ones. It needs Homebrew first: see the setup steps in the [root README](../README.md).
+`install.sh` runs `brew bundle --no-upgrade`. This installs missing packages and skips Bundle's usual upgrades. Homebrew can still upgrade an installed package if a new install needs a newer version. Set up Homebrew first using the [root README](../README.md).
 
 To add something, add a line to the `Brewfile` and run `brew/install.sh`.
 

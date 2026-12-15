@@ -26,16 +26,27 @@ if [ ! -f "$OH_MY_ZSH/oh-my-zsh.sh" ]; then
   fi
 fi
 
-# pure prompt
-if [ ! -d "$HOME/.zsh/pure" ]; then
-  mkdir -p "$HOME/.zsh"
-  git clone https://github.com/sindresorhus/pure.git "$HOME/.zsh/pure"
-fi
+install_zsh_plugin() {
+  local url="$1" dir="$2" entry="$3" backup
+  if [ -f "$dir/$entry" ]; then
+    return 0
+  fi
+  if [ -e "$dir" ] || [ -L "$dir" ]; then
+    backup="$(backup_path "$dir")"
+    echo "backup  incomplete plugin at $dir moved to $backup"
+  fi
+  mkdir -p "$(dirname "$dir")"
+  git clone "$url" "$dir"
+  if [ ! -f "$dir/$entry" ]; then
+    echo "error   plugin checkout did not contain $dir/$entry" >&2
+    return 1
+  fi
+}
 
-# zsh-syntax-highlighting plugin
-if [ ! -d "$ZSH_CUSTOM_PLUGINS/zsh-syntax-highlighting" ]; then
-  git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM_PLUGINS/zsh-syntax-highlighting"
-fi
+install_zsh_plugin https://github.com/sindresorhus/pure.git \
+  "$HOME/.zsh/pure" prompt_pure_setup
+install_zsh_plugin https://github.com/zsh-users/zsh-syntax-highlighting.git \
+  "$ZSH_CUSTOM_PLUGINS/zsh-syntax-highlighting" zsh-syntax-highlighting.plugin.zsh
 
 ####################
 # Links
@@ -52,7 +63,7 @@ link_file "$CONFIG_DIR/zsh/plugins/git-auto-status/git-auto-status.plugin.zsh" \
 # Karabiner replaces its JSON file when saving; link the directory instead.
 link_file "$CONFIG_DIR/karabiner" "$HOME/.config/karabiner"
 
-# Link the global mise configuration and install only its declared tools.
+# Link the global mise configuration and install the tools active in $HOME.
 link_file "$CONFIG_DIR/mise/config.toml" "${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml"
 if command -v mise >/dev/null 2>&1; then
   (cd "$HOME" && mise install)

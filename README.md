@@ -52,4 +52,4 @@ Review the [shell configuration](./config/zsh/zshrc) before linking it. Its `cde
 4. Enable VS Code Settings Sync to restore settings, keybindings and extensions.
 5. (Optional) Copy `config/.example.env` to `config/.env` for secrets and machine-specific environment variables. This file is ignored by Git and sourced automatically by `.zshrc`.
 
-Node and pnpm are installed automatically from `config/mise/config.toml`.
+If `mise` is on your `PATH`, the installer installs the tools selected by your active mise configuration in your home directory. The defaults in [`config/mise/config.toml`](./config/mise/config.toml) are Node LTS and the latest pnpm.

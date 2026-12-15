@@ -28,6 +28,8 @@ Installs:
 
 If `~/.oh-my-zsh` exists without `oh-my-zsh.sh`, the installer moves it to `~/.oh-my-zsh.backup-<timestamp>` before reinstalling. Recover any local customizations from that backup.
 
+If the Pure or zsh-syntax-highlighting checkout is missing its main plugin file, the installer backs up the existing path before cloning a fresh copy.
+
 Links into `~`, so edits here take effect without copying anything:
 
 - `zsh/zshrc` → `~/.zshrc`
@@ -42,4 +44,4 @@ If one of those paths is already a real file or folder, it's moved aside to `<na
 
 If Karabiner was running during the install, quit and reopen it so it reads the linked folder.
 
-Node, pnpm and other runtimes come from [mise](https://mise.jdx.dev), which [`brew/`](../brew) installs and `.zshrc` turns on. The installer runs `mise install` from the home directory after linking the global configuration. The latest Node LTS and pnpm versions are the global defaults; projects can override them.
+Node, pnpm and other runtimes come from [mise](https://mise.jdx.dev), which [`brew/`](../brew) installs and `.zshrc` turns on. After linking the global configuration, the installer runs `mise install` from your home directory if `mise` is on your `PATH`. This uses the linked configuration and any other mise configuration active there. The global defaults are Node LTS and the latest pnpm. Projects can override them.

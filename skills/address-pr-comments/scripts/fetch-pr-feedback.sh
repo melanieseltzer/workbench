@@ -114,10 +114,11 @@ if [ -n "$url_repo" ]; then
 fi
 
 fetch_pr_context() {
+	local response
 	# GitHub caps linked issues at ten per PR. Keep the page flag to detect
 	# an incomplete list.
 	# https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue
-	gh api graphql --hostname "$host" -f query='
+	response="$(gh api graphql --hostname "$host" -f query='
 query($owner: String!, $name: String!, $pr: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $pr) {
@@ -134,9 +135,15 @@ query($owner: String!, $name: String!, $pr: Int!) {
       }
     }
   }
-}' -f owner="$owner" -f name="$name" -F pr="$pr" | jq -e '
-		.data.repository.pullRequest
-		| if . == null then error("Pull request metadata is unavailable") else . end
+}' -f owner="$owner" -f name="$name" -F pr="$pr")" || return
+	jq -es --arg pr "$pr" '
+		def nonempty_string: type == "string" and length > 0;
+		if length == 1 then .[0].data.repository.pullRequest else null end
+		| if . == null then error("Pull request metadata is unavailable")
+		  elif (.number | tostring) != $pr
+			or any(.url, .title, .state, .baseRefName, .baseRefOid, .headRefName, .headRefOid; nonempty_string | not)
+			or (.body | type) != "string"
+		  then error("Incomplete pull request metadata. Run it again.") else . end
 		| .liveBaseRefOid = .baseRef.target.oid
 		| .linkedIssueUrls = (
 			.closingIssuesReferences
@@ -144,7 +151,7 @@ query($owner: String!, $name: String!, $pr: Int!) {
 			  then [.nodes[].url] | sort else null end
 		)
 		| del(.baseRef, .closingIssuesReferences)
-	'
+	' <<< "$response"
 }
 
 if [ "$mode" = --pr-only ]; then
@@ -261,10 +268,11 @@ $thread_comment_fragment" -f owner="$owner" -f name="$name" -F pr="$pr" \
 			.[1] as $comments | .[0] | map(if .id == $id then .comments.nodes = $comments else . end)
 		')" || return
 	done <<< "$(jq -r '.[] | select(.comments.totalCount > (.comments.nodes | length)) | .id' <<< "$threads")"
-	# Check counts before discarding unpublished comments.
+	# Validate the comments before discarding unpublished ones.
 	jq -e '
 		if any(.[]; (.comments.nodes | type) != "array"
-			or any(.comments.nodes[]; (.id | type) != "string")
+			or any(.comments.nodes[]; (.id | type) != "string"
+				or (.state != "PENDING" and .state != "SUBMITTED"))
 			or .comments.totalCount != (.comments.nodes | length)
 			or .comments.totalCount != (.comments.nodes | unique_by(.id) | length))
 		then error("Incomplete PR review thread comments. Run it again.")
@@ -277,12 +285,23 @@ $thread_comment_fragment" -f owner="$owner" -f name="$name" -F pr="$pr" \
 }
 
 fetch_issue_comments() {
-	gh api --hostname "$host" --paginate "repos/$owner/$name/issues/$pr/comments" | jq -es 'add // []'
+	local pages
+	pages="$(gh api --hostname "$host" --paginate "repos/$owner/$name/issues/$pr/comments")" || return
+	jq -es '
+		if length == 0 or any(.[]; type != "array")
+		then error("Incomplete PR conversation comments. Run it again.")
+		else add end
+	' <<< "$pages"
 }
 
 fetch_reviews() {
-	gh api --hostname "$host" --paginate "repos/$owner/$name/pulls/$pr/reviews" \
-		| jq -es '(add // []) | map(select(.state != "PENDING"))'
+	local pages
+	pages="$(gh api --hostname "$host" --paginate "repos/$owner/$name/pulls/$pr/reviews")" || return
+	jq -es '
+		if length == 0 or any(.[]; type != "array")
+		then error("Incomplete PR reviews. Run it again.")
+		else add | map(select(.state != "PENDING")) end
+	' <<< "$pages"
 }
 
 fingerprint() {
@@ -322,7 +341,8 @@ fetch_snapshot() {
 }
 
 if [ "$mode" = --check ]; then
-	fetch_snapshot | jq -ce '.fingerprint'
+	snapshot="$(fetch_snapshot)"
+	jq -ce '.fingerprint' <<< "$snapshot"
 	exit 0
 fi
 
