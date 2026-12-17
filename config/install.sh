@@ -48,6 +48,48 @@ install_zsh_plugin https://github.com/sindresorhus/pure.git \
 install_zsh_plugin https://github.com/zsh-users/zsh-syntax-highlighting.git \
   "$ZSH_CUSTOM_PLUGINS/zsh-syntax-highlighting" zsh-syntax-highlighting.plugin.zsh
 
+install_git_auto_status() (
+  url="https://gist.githubusercontent.com/melanieseltzer/abdea08faa0f6b7fe932e3c06f93d49c/raw/60d036c575c0a85ea241c64686e0bc7e6d1b0e77/git-auto-status.plugin.zsh"
+  checksum="603a7113b19af8b92c44cc2d1fc8cd6a6df179afeb49a4cd6347039406f56065"
+  dest="$ZSH_CUSTOM_PLUGINS/git-auto-status/git-auto-status.plugin.zsh"
+  backup=""
+
+  if [ -f "$dest" ] && [ ! -L "$dest" ]; then
+    actual="$(shasum -a 256 < "$dest")"
+    if [ "${actual%% *}" = "$checksum" ]; then
+      return 0
+    fi
+  fi
+
+  mkdir -p "$(dirname "$dest")"
+  download="$(mktemp "$dest.download.XXXXXXXX")"
+  trap 'rm -f "$download"' EXIT
+  curl -fsSL "$url" -o "$download"
+  actual="$(shasum -a 256 < "$download")"
+  if [ "${actual%% *}" != "$checksum" ]; then
+    echo "error   Git auto-status download did not match its pinned checksum" >&2
+    return 1
+  fi
+  zsh -n "$download"
+
+  # Back up files and directories. mv can replace file symlinks directly.
+  if [ -d "$dest" ] || { [ -e "$dest" ] && [ ! -L "$dest" ]; }; then
+    backup="$(backup_path "$dest")"
+  fi
+  if ! mv -f "$download" "$dest"; then
+    if [ -n "$backup" ]; then
+      mv "$backup" "$dest" || true
+    fi
+    return 1
+  fi
+  if [ -n "$backup" ]; then
+    echo "backup  previous Git auto-status plugin moved to $backup"
+  fi
+  echo "install $dest"
+)
+
+install_git_auto_status
+
 ####################
 # Links
 ####################
@@ -57,8 +99,6 @@ link_file "$CONFIG_DIR/git/gitconfig" "$HOME/.gitconfig"
 link_file "$CONFIG_DIR/git/gitignore" "$HOME/.gitignore_global"
 link_file "$CONFIG_DIR/hyper/hyper.js" "$HOME/.hyper.js"
 link_file "$CONFIG_DIR/zsh/zshrc" "$HOME/.zshrc"
-link_file "$CONFIG_DIR/zsh/plugins/git-auto-status/git-auto-status.plugin.zsh" \
-  "$ZSH_CUSTOM_PLUGINS/git-auto-status/git-auto-status.plugin.zsh"
 
 # Karabiner replaces its JSON file when saving; link the directory instead.
 link_file "$CONFIG_DIR/karabiner" "$HOME/.config/karabiner"

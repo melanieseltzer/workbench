@@ -25,10 +25,13 @@ Installs:
 - [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)
 - [Pure prompt](https://github.com/sindresorhus/pure)
 - [zsh-syntax-highlighting plugin](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md#with-a-plugin-manager)
+- [Git auto-status plugin](https://gist.github.com/melanieseltzer/abdea08faa0f6b7fe932e3c06f93d49c), which shows `git status` after successful `add`, `rm`, `reset`, `commit`, and `fetch` commands.
 
 If `~/.oh-my-zsh` exists without `oh-my-zsh.sh`, the installer moves it to `~/.oh-my-zsh.backup-<timestamp>` before reinstalling. Recover any local customizations from that backup.
 
 If the Pure or zsh-syntax-highlighting checkout is missing its main plugin file, the installer backs up the existing path before cloning a fresh copy.
+
+The installer downloads Git auto-status to `~/.oh-my-zsh/custom/plugins/git-auto-status/git-auto-status.plugin.zsh` and verifies it before installation. It backs up local files that differ from the pinned version. To update the plugin, change the revision in the download URL and update its SHA-256 checksum in [`install.sh`](./install.sh).
 
 Links into `~`, so edits here take effect without copying anything:
 
@@ -37,7 +40,6 @@ Links into `~`, so edits here take effect without copying anything:
 - `git/gitignore` → `~/.gitignore_global`
 - `hyper/hyper.js` → `~/.hyper.js`, adapted from [Hyper's default configuration](https://github.com/vercel/hyper/blob/v3.4.1/app/config/config-default.js). The [upstream license](./hyper/LICENSE) applies to the Hyper code.
 - `mise/config.toml` → `${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml`
-- The [Git auto-status plugin](./zsh/plugins/git-auto-status/git-auto-status.plugin.zsh), which shows `git status` after successful `add`, `rm`, `reset`, `commit`, and `fetch` commands.
 - the Karabiner folder, `.config/karabiner`. Karabiner's automatic configuration backups in `automatic_backups/` are excluded from Git.
 
 If one of those paths is already a real file or folder, it's moved aside to `<name>.backup-<timestamp>` first.
