@@ -1,6 +1,6 @@
 # workbench
 
-Personal development environment: configuration, apps, agent preferences, settings and skills.
+My macOS development setup. It includes apps, dotfiles, and shared instructions and skills for Claude Code and Codex.
 
 **The goal:** Get up and running on a new machine with one clone, one `install.sh`, and a short list of manual setup steps.
 

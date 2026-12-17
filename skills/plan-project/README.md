@@ -1,30 +1,28 @@
 # plan-project
 
-Decide what to ship first and turn it into a plan you can build from. Start
-with what you have, whether that’s a rough idea and a README, a team spec and
-issue tracker, or an API another team is still building.
+Decide what to ship first and turn that decision into a build plan.
+Start with whatever’s available, whether that’s a rough idea and a README, a
+team spec and issue tracker, or an API another team is still building.
 
-The skill helps you define a first release you can check, order work by what
-needs to happen first, and record decisions where people already look. When the
-scope or implementation changes, use it to check what actually shipped and
-update what’s left.
+Define a first release with a checkable result, put work in dependency order,
+and record decisions where people already look. When the scope or
+implementation changes, check what actually shipped and update what’s left.
 
 ## Use it
 
-Copy the whole `plan-project` folder into your agent’s skills directory, then
-ask for `plan-project` in plain words. Use whatever sources and project tools
-you already have. The skill can draft a plan in the reply. For reviews and
-audits, it reports findings first and applies edits within the scope the user
-has authorized.
+After running the [Workbench installer](../../README.md#clone-and-install),
+ask for `plan-project` in plain words, run `/plan-project` in Claude Code, or
+mention `$plan-project` in Codex. The skill can draft a plan in chat. For
+reviews and audits, it reports findings first and makes the edits I authorize.
 
-| Your project | What to ask | What you get |
+| Situation | What to ask | Expected result |
 | --- | --- | --- |
-| Something you’re building for yourself | “Here’s my rough idea and README. What should I ship first, and how do I start?” | A first release you can check, what can wait, and a first step. |
-| A feature your team owns end to end | “Here’s our spec and issue tracker. Help me turn the scope into a build plan.” | An ordered set of UI and service outcomes with checkable acceptance criteria. |
+| Solo project | “Here’s my rough idea and README. What should I ship first, and how do I start?” | A checkable first release, what can wait, and a first step. |
+| A feature my team owns end to end | “Here’s our spec and issue tracker. Help me turn the scope into a build plan.” | An ordered set of UI and service outcomes with checkable acceptance criteria. |
 | Work that depends on another team | “I own the frontend and the API is still changing. What can ship, what can I start, and what do I need from them?” | A first release, safe work to start now, and the decisions and dependencies that affect live integration. |
 
-You can also ask for a plan review, a handoff for a single work item, or a
-check of what changed and what’s left after a decision or release.
+Also use it to review a plan, draft a handoff for a single work item, or check
+what changed and what’s left after a decision or release.
 
 ## When the plan needs more detail
 

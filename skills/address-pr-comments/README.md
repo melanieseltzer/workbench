@@ -1,30 +1,30 @@
 # address-pr-comments
 
-This skill reviews Qodo, Copilot, and human feedback on your PR. It checks findings against the code, pinned dependencies, the linked ticket, and repo precedent. It saves an assessment, applies requested fixes in your working tree, and puts findings and paste-ready replies in chat.
+This skill reviews Qodo, Copilot, and human feedback on my PRs. It checks findings against the code, pinned dependencies, the linked ticket, and repo precedent. It saves an assessment, applies requested fixes in my working tree, and puts findings and paste-ready replies in chat.
 
-You commit and push the fixes, post replies, and resolve threads.
+I commit and push the fixes, post replies, and resolve threads.
 
 ## Setup
 
-- **Install:** [`skills/install.sh`](../install.sh) links this folder into the [Claude Code and Codex skills directories](../README.md). Or copy the folder into your agent’s skills directory.
+- [`skills/install.sh`](../install.sh) links this folder into the [Claude Code and Codex skills directories](../README.md). To install just this skill, copy the folder into the agent’s skills directory.
 - **Bash, Git, GitHub CLI, and `jq`.** Sign in with `gh` on the PR's host. Full fetches and `--check` also need `shasum`.
-- **Your ticket tracker's connector or CLI,** so the agent can read the ticket.
+- **The ticket tracker’s connector or CLI,** so the agent can read the ticket.
 - **A checkout of any repo the PR depends on,** like the backend a mock copies. Keep repository-specific evidence and check commands in the relevant project's local notes.
 
 ## Use it
 
-Start your agent in the PR's repo checkout. Ask in plain words, or invoke `/address-pr-comments <pr>` in Claude Code or `$address-pr-comments <pr>` in Codex.
+Start the agent in the PR’s repo checkout. Ask in plain words, or invoke `/address-pr-comments <pr>` in Claude Code or `$address-pr-comments <pr>` in Codex.
 
-| You want | Ask |
+| Review task | What to ask |
 | --- | --- |
 | A verdict on every finding | "Go through the comments on #123. Which are legit?" |
 | A verdict on one comment or review body | Paste its GitHub permalink and ask "does this hold?" |
 | A check of an assessment | Paste the table and ask "does this still hold?" |
 | A reply to a reviewer | "Draft a reply to C2 in the saved assessment for PR #123." |
 | What's new since last time | "Check #123 again." |
-| Fixes | "Apply Q3 and Q10 (a)." The agent verifies the PR's working branch, edits only the rows you name, and leaves them uncommitted. |
+| Fixes | "Apply Q3 and Q10 (a)." The agent verifies the PR's working branch, edits only the named rows, and leaves them uncommitted. |
 
-What you get:
+## Review output
 
 - **An assessment file** at `local/reviews/pr-<n>-review-assessment.md` when the repo ignores it and its state file. Otherwise the agent uses the session scratchpad or a private temporary directory. The agent prints the path every time it changes the file.
 - **Three buckets:** “Accurate, belongs in this PR,” “Accurate, not a change for this PR,” and “Inaccurate or misapplied rule.” Each row has an action (Proposed, Fixed, Documented, Deferred, Declined), a confidence level and, where needed, a reply to paste.
@@ -33,7 +33,7 @@ What you get:
 
 ## Run it again
 
-After you commit and push fixes, reply to reviewers, or get a new bot review, ask your agent to check the PR again.
+After committing and pushing fixes, replying to reviewers, or getting a new bot review, ask the agent to check the PR again.
 
 1. It finds the saved assessment and state for the same host, repo and PR. If either is missing or only individual comments have been checked, it does a full triage and reuses any labels and thread history it can confirm.
 2. It compares a fresh PR snapshot, the local checkout, and supporting sources with the last run. It rechecks fix status when the PR head moves, including after a push from an unchanged checkout. It resolves the ticket using the project's links, including Linear branch links and GitHub's Development sidebar.
@@ -76,7 +76,7 @@ scripts/fetch-pr-feedback.sh 123 --repo OWNER/REPO --check
 
 A URL supplies the host, repo and PR number. A bare number uses the checkout's only remote or the configured GitHub CLI default. It tries the checkout's authenticated hosts first and uses `GH_HOST` as a fallback for environment-only logins. With multiple remotes and no default, pass a PR URL or `--repo [host/]owner/name`. GitHub CLI resolves the host for a bare `owner/name`.
 
-A full fetch prints the path to a private temporary directory with the raw data, complete PR commit history, and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory you own. Both the full fetch and `--check` recheck the published feedback and PR metadata. Reaction and avatar changes leave the fingerprint stable. If the script reports a changing snapshot or incomplete data, retry once. `--check` prints only the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
+A full fetch prints the path to a private temporary directory with the raw data, complete PR commit history, and `digest.md`, which keeps comment Markdown as written. To choose its location, pass `--out` with a fresh path or an empty private directory owned by the current user. Both the full fetch and `--check` recheck the published feedback and PR metadata. Reaction and avatar changes leave the fingerprint stable. If the script reports a changing snapshot or incomplete data, retry once. `--check` prints only the fingerprint after all checks pass. `--pr-only` prints the current PR metadata, including the live base branch tip and linked GitHub issues. `--help` lists the output files.
 
 ## What's in this folder
 
